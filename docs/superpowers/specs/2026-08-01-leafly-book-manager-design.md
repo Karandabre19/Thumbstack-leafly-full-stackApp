@@ -112,8 +112,15 @@ hierarchy*, never for color.
 **D2 — Dashboard and Books are separated.** The desktop mockup places stats, filters, and the full
 book grid on `/dashboard` while the sidebar also links to "My Books" — as drawn these are the same
 screen. Resolution: `/dashboard` is stats + "Currently reading" + recent additions with a
-*View all →* link; `/books` is the full library with search, filters, pagination, and view toggle.
+*View all →* link; `/books` is the full library with search, filters, and view toggle.
 Both screens then have a distinct purpose.
+
+**D3 — No pagination.** The required feature list does not ask for it, and a personal library is
+tens of books, not thousands. `GET /api/books` returns the full filtered set. Adding paging would
+mean page state in the URL, page state in the query key, a pager component, and an empty-page edge
+case — real cost against a problem this app does not have. If a library ever outgrew a single
+response the fix is infinite scroll on the existing `createdAt` index, which the current shape does
+not preclude.
 
 ---
 
@@ -208,8 +215,8 @@ apps/web/src/
   components/
     ui/           shadcn primitives (already installed)
     layout/       app-sidebar.tsx, mobile-tabbar.tsx, user-menu.tsx
-    books/        book-card.tsx, book-grid.tsx, book-form.tsx,
-                  status-select.tsx, tag-input.tsx, filters-bar.tsx, cover-upload.tsx
+    books/        book-card.tsx, books-grid.tsx, book-form.tsx,
+                  status-select.tsx, tag-input.tsx, filters-bar.tsx, cover-input.tsx
     shared/       empty-state.tsx, page-header.tsx, confirm-dialog.tsx
   hooks/          use-books.ts, use-auth.ts
   lib/            api.ts, query-keys.ts, utils.ts
@@ -307,8 +314,8 @@ POST   /api/auth/login        { email, password }        → 200, sets cookie, r
 POST   /api/auth/logout                                  → 204, clears cookie
 GET    /api/auth/me                                      → 200 current user | 401
 
-GET    /api/books             ?status= &tag= &q= &page= &limit=
-                              → { items, total, page, pages }
+GET    /api/books             ?status= &tag= &q=
+                              → { items, total }
 POST   /api/books             → 201 created book
 GET    /api/books/stats       → { total, reading, completed, wantToRead }
 GET    /api/books/tags        → string[]  (distinct, scoped to user)
@@ -363,13 +370,13 @@ feel native rather than like a form over a database.
 Delete uses a confirm dialog and optimistic removal. **No undo** — undo requires a restore endpoint
 that does not exist, and a toast promising undo that cannot deliver is worse than a confirm step.
 
-Filters and search live in the **URL** (`?status=&tag=&q=&page=&view=`), so state survives refresh,
-back button, and link sharing. One `useBookFilters` hook owns the read/write; search input is
-debounced 300ms before it reaches the URL.
+Filters and search live in the **URL** (`?status=&tag=&q=&view=`), so state survives refresh, back
+button, and link sharing. One `useBookFilters` hook owns the read/write; search input is debounced
+300ms before it reaches the URL.
 
 `view` is presentation-only (`grid` | `list`, default `grid`). It is read by the client, kept in the
 URL so a shared link preserves the layout, and **never sent to the API** — it is not part of the
-query key. The other four params are.
+query key. The other three params are.
 
 ### 7.2 Forms
 
@@ -378,22 +385,58 @@ fields via `setError`, so a 409 on email lands under the email input rather than
 
 Sonner for mutation feedback: success, and failure with the server's message.
 
-### 7.3 Cover uploads
+### 7.3 Covers — a seam, not a dependency
 
-Unsigned Cloudinary upload direct from the browser. The API only ever stores and returns a URL
-string; no image bytes touch Express or MongoDB.
+The contract is one line: **`CoverInput` produces `coverUrl: string | undefined`, and nothing else
+in the system knows how it got there.** The `Book` model stores a string; the API validates a
+string; `BookCard` and the detail page render a string or fall back. Cloudinary is one
+implementation behind that seam, not an architectural commitment.
+
+Three tiers, degrading without touching anything outside this component:
+
+1. **Cloudinary (target).** Unsigned upload direct from the browser — drag-and-drop plus
+   click-to-browse, live preview, remove affordance, matching the mockup. No image bytes touch
+   Express or MongoDB. Guards: `image/png | image/jpeg | image/webp`, max 5MB per the mockup's
+   stated limit.
+2. **URL paste (fallback).** A text field with live preview and broken-image handling. Ships if
+   Cloudinary configuration or time runs short.
+3. **Placeholder (always).** Cover is optional at every tier. Books without one render a
+   **typographic placeholder derived from the title** — initials on a gradient seeded by a hash of
+   the title, so the same book is always the same colour. Never a broken image, never a grey box.
+
+Tier 1 activates only when `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` and
+`NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` are both present; otherwise `CoverInput` renders tier 2. That
+check is the *only* place in the codebase that branches on it, so the app runs correctly for a
+reviewer who never creates a Cloudinary account.
 
 `next.config.ts` needs `images.remotePatterns` for `res.cloudinary.com` (`images.domains` is
-deprecated in 16). Client-side guard: type in `image/png | image/jpeg | image/webp`, max 5MB,
-matching the mockup's stated limit. Drag-and-drop plus click-to-browse, with a live preview and a
-remove affordance. Cover is optional; books without one get a typographic placeholder derived from
-the title, not a broken image.
-
-Env: `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET`.
+deprecated in 16). Tier 2 permits arbitrary hosts, so those covers render through a plain `<img>`
+with `loading="lazy"` rather than `next/image` — `remotePatterns` cannot enumerate the open web, and
+weakening it to a wildcard to satisfy an optional fallback would be the wrong trade.
 
 ---
 
-## 8. Design system
+## 8. Component responsibilities
+
+One rule underneath the table: **components receive data and raise events; hooks own fetching and
+mutations.** A component that calls `useQuery` for data its parent already has is the failure mode
+this section exists to prevent.
+
+| Component | Owns | Must not |
+| --- | --- | --- |
+| `BookCard` | Rendering one book in `vertical` or `horizontal` orientation; hover/focus affordances; links to detail and edit | Fetch anything, hold filter state, or perform the delete — it renders `StatusSelect` and raises `onDelete` |
+| `BooksGrid` | Layout for a collection, and the four states: skeleton, empty, error, populated | Decide *why* the list is empty — "no books yet" vs "no matches" arrives as a prop; it never calls the API |
+| `BookForm` | One schema-validated form serving both Add and Edit; mapping server field errors back onto inputs | Know whether it is creating or updating, or decide where to navigate on success — it takes `defaultValues` and `onSubmit` |
+| `FiltersBar` | Rendering the status, tag, search, and view controls; reading/writing them through `useBookFilters` | Fetch books, or keep a local copy of filter state — the URL is the single source of truth |
+| `StatusSelect` | The optimistic status mutation for one persisted book: cache patch, rollback, toast, stats invalidation | Be reused inside `BookForm` — the form's status field is a plain controlled input with no mutation |
+| `TagInput` | Tag entry, in-book dedupe, the max-8 cap, autocomplete from `books.tags()` | Lowercase or otherwise normalize input (§5.5), or write to the server |
+| `CoverInput` | Producing `coverUrl: string \| undefined` by whichever tier is configured (§7.3) | Leak its tier to any caller — consumers see a string or nothing |
+| `AppSidebar` / `MobileTabbar` | Navigation, active-route highlighting, logout trigger | Be one component that branches on breakpoint — they are two components with different structures, chosen by viewport |
+| `EmptyState` | Illustration, message, one primary action | Contain screen-specific copy — it is passed in |
+| `ConfirmDialog` | Focus trap, confirm/cancel, pending state | Perform the destructive action — it takes `onConfirm` |
+| `PageHeader` | Title, optional description, optional action slot | Contain page logic of any kind |
+
+## 9. Design system
 
 Dark only. Replaces the default shadcn greys currently in `globals.css`. Tailwind v4 `@theme inline`
 tokens; no `tailwind.config.js`.
@@ -427,7 +470,7 @@ gets one considered entrance sequence, not a carnival.
 **Every list surface ships four states:** loading skeleton (matching the real layout's dimensions,
 not a generic bar), empty, error, populated. Empty states are illustrated and offer the next action.
 
-### 8.1 Responsiveness
+### 9.1 Responsiveness
 
 Mobile is a **different layout, not a reflow**, per the mockups:
 
@@ -441,7 +484,7 @@ Mobile is a **different layout, not a reflow**, per the mockups:
 
 Breakpoints follow Tailwind defaults. Every interactive target is ≥44px on touch.
 
-### 8.2 Accessibility
+### 9.2 Accessibility
 
 Full keyboard reachability; visible gold focus rings on every interactive element; dialogs trap
 focus and restore it on close (handled by Base UI primitives); all icon-only buttons carry
@@ -450,20 +493,20 @@ focus and restore it on close (handled by Base UI primitives); all icon-only but
 
 ---
 
-## 9. Testing
+## 10. Testing
 
-No broad unit suite — that is not what this assignment rewards.
+No broad unit suite — that is not what this assignment rewards. **Three integration tests**
+(Vitest + supertest, `mongodb-memory-server`), each proving a claim made elsewhere in this document
+rather than exercising a line of code:
 
-**~6 integration tests** (Vitest + supertest, `mongodb-memory-server`) covering:
+| # | Test | Proves |
+| --- | --- | --- |
+| 1 | **Auth round trip** — register sets an httpOnly cookie; the cookie authenticates a book request; a wrong password returns 401 and sets no cookie; book routes without a cookie return 401 | §4.2 — the cookie is the session, and Express is the boundary |
+| 2 | **Ownership isolation** — user A's `GET`, `PATCH`, and `DELETE` against user B's book all return **404**, and B's document is unchanged afterwards | §5.2 — the invariant holds, and 404 leaks nothing |
+| 3 | **Stats aggregation** — `GET /api/books/stats` against a known fixture returns exact counts, scoped to the requesting user only | §5.3 — the aggregation is correct and user-scoped |
 
-1. Register creates a user and sets an httpOnly cookie
-2. Register with a duplicate email → 409
-3. Login with a wrong password → 401, no cookie
-4. Book routes without a cookie → 401
-5. **User A cannot GET, PATCH, or DELETE user B's book → 404 in all three cases**
-6. `GET /api/books/stats` returns counts matching seeded data
-
-Test 5 is the point of the exercise: it proves the §5.2 ownership claim rather than asserting it.
+Test 2 is the one that matters. Every other claim in this spec is an assertion; that one is a
+demonstration.
 
 `apps/api/src/seed.ts` populates a demo account with ~12 books across all three statuses, so a
 reviewer opening the app sees the populated dashboard rather than an empty state. Empty states are
@@ -471,14 +514,39 @@ still reachable via filters and are still designed.
 
 ---
 
-## 10. Deliverables
+## 11. Deliverables
 
-- Root `README.md`: setup, env vars, seed command, architecture summary, and the documented
-  trade-offs (single access token, regex search, no shared schema package)
-- `.env.example` in both apps; both `.env` files are currently 0 bytes and need populating
-- `pnpm dev` at root runs both apps
+Two documents, because they serve two different readers. A reviewer's first job is to *run the
+thing*; burying that under a design essay costs goodwill in the first ninety seconds, and cutting
+the essay to protect the setup steps throws away the reasoning the brief explicitly asks for.
 
-## 11. Out of scope
+**`README.md`** — reviewer-facing, deliberately short. Skimmable in under a minute:
+
+- One-line description and a screenshot of the dashboard
+- Stack, stated plainly
+- Setup: prerequisites → `pnpm install` → env vars → `pnpm seed` → `pnpm dev`
+- **Demo credentials** for the seeded account, so a reviewer can sign in immediately
+- Feature list, mapped to the assignment's requirements
+- `pnpm test` and what the three tests cover
+- A closing link: *"Design decisions and trade-offs → ARCHITECTURE.md"*
+
+**`ARCHITECTURE.md`** — the reasoning, for whoever wants it:
+
+- Request topology, and why direct-CORS and `localStorage` were rejected (§4.1)
+- The two-layer security model (§4.2)
+- Data model, indexes, and ownership-as-404 (§5)
+- Component responsibilities and the receive-data/raise-events rule (§8)
+- Accepted trade-offs, each with its reasoning: single access token with no refresh rotation,
+  `$regex` search over a text index, no shared Zod package, no pagination, cover tiers
+- Next.js 16 divergences that shaped the code (`proxy.ts`, async request APIs, `remotePatterns`)
+- What was cut from the mockups, and why (§3)
+
+Also:
+
+- `.env.example` in both apps — both `.env` files are currently 0 bytes and need populating
+- `pnpm dev` at the root runs both apps via `pnpm -r --parallel`
+
+## 12. Out of scope
 
 Refresh-token rotation, rate limiting, email verification, password reset, social auth, real-time
 sync, offline support, i18n, light theme, and every feature listed as cut in §3.
