@@ -21,7 +21,7 @@ export function EditBookView({ id }: { id: string }) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-[32rem] w-full rounded-2xl" />
+        <Skeleton className="h-128 w-full rounded-2xl" />
       </div>
     );
   }
@@ -55,6 +55,9 @@ export function EditBookView({ id }: { id: string }) {
           title: book.title,
           author: book.author,
           coverUrl: book.coverUrl,
+          // "" rather than undefined: the textarea is controlled, and React
+          // warns when a controlled input flips from undefined to a value.
+          notes: book.notes ?? "",
           tags: book.tags,
           status: book.status,
         }}

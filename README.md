@@ -91,6 +91,8 @@ Open **http://localhost:3000** and create an account.
 | Search | Title and author, debounced into the URL |
 | Dashboard counts | Total, Reading, Completed, Want to Read |
 | Book details | Cover, title, author, tags, status, added/updated dates |
+| Personal notes | Optional per-book note, up to 2000 characters |
+| Look a book up | Opens an Open Library search — a search, not an availability claim |
 | 404 | Any unmatched route |
 
 Filters live in the URL, so a filtered view survives a refresh and can be shared.

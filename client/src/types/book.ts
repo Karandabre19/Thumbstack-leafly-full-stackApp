@@ -17,6 +17,8 @@ export interface Book {
   title: string;
   author: string;
   coverUrl?: string;
+  /** The reader's own note. Absent when they haven't written one. */
+  notes?: string;
   tags: string[];
   status: BookStatus;
   createdAt: string;

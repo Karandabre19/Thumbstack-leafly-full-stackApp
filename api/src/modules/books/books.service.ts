@@ -14,6 +14,7 @@ export interface PublicBook {
   title: string;
   author: string;
   coverUrl?: string;
+  notes?: string;
   tags: string[];
   status: BookStatus;
   createdAt: string;
@@ -32,8 +33,9 @@ export function toPublicBook(book: BookDocument): PublicBook {
     id: book.id,
     title: book.title,
     author: book.author,
-    // Omitted rather than sent as null — the client type has it optional.
+    // Omitted rather than sent as null — the client type has these optional.
     ...(book.coverUrl ? { coverUrl: book.coverUrl } : {}),
+    ...(book.notes ? { notes: book.notes } : {}),
     tags: book.tags,
     status: book.status,
     createdAt: book.createdAt.toISOString(),
@@ -126,14 +128,19 @@ export async function updateBook(
 ): Promise<BookDocument> {
   assertValidId(bookId);
 
-  const { coverUrl, ...rest } = input;
+  const { coverUrl, notes, ...rest } = input;
   const update: UpdateQuery<BookAttrs> = { $set: { ...rest } };
 
-  // An empty string means "remove the cover". Assigning undefined would be a
-  // no-op in Mongo, so clearing has to be an explicit $unset.
-  if (coverUrl !== undefined) {
-    if (coverUrl === "") update.$unset = { coverUrl: "" };
-    else update.$set = { ...update.$set, coverUrl };
+  // An empty string means "remove this". Assigning undefined would be a no-op
+  // in Mongo, so clearing has to be an explicit $unset.
+  for (const [field, value] of Object.entries({ coverUrl, notes })) {
+    if (value === undefined) continue;
+
+    if (value === "") {
+      update.$unset = { ...update.$unset, [field]: "" };
+    } else {
+      update.$set = { ...update.$set, [field]: value };
+    }
   }
 
   const book = await Book.findOneAndUpdate({ _id: bookId, userId }, update, {

@@ -54,6 +54,9 @@ export const STATUS_META: Record<
 
 export const MAX_TAGS_PER_BOOK = 8;
 
+/** Must match the API's cap, or the client accepts what the server rejects. */
+export const MAX_NOTES_LENGTH = 2000;
+
 /** Search is debounced before it reaches the URL, not before it reaches state. */
 export const SEARCH_DEBOUNCE_MS = 300;
 

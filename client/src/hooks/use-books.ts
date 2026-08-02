@@ -19,7 +19,7 @@ import type {
 
 /** What a create/update request body looks like. Never includes `id`. */
 export type BookInput = Pick<Book, "title" | "author" | "status"> &
-  Partial<Pick<Book, "coverUrl" | "tags">>;
+  Partial<Pick<Book, "coverUrl" | "notes" | "tags">>;
 
 async function fetchBooks(filters: BookFilters): Promise<BookListResponse> {
   // Undefined params are dropped by axios, so an unset filter never reaches

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { MAX_TAGS_PER_BOOK } from "@/lib/constants";
+import { MAX_NOTES_LENGTH, MAX_TAGS_PER_BOOK } from "@/lib/constants";
 import { BOOK_STATUSES } from "@/types/book";
 
 /**
@@ -23,6 +23,12 @@ export const bookFormSchema = z.object({
   // "" means "clear the cover" and is passed through to the API as-is.
   coverUrl: z
     .union([z.url("Enter a valid image URL"), z.literal("")])
+    .optional(),
+  // "" means "clear the note" and is passed through to the API as-is.
+  notes: z
+    .string()
+    .trim()
+    .max(MAX_NOTES_LENGTH, `Notes must be under ${MAX_NOTES_LENGTH} characters`)
     .optional(),
   tags: z
     .array(z.string())

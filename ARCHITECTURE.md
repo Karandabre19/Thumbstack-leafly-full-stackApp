@@ -69,8 +69,8 @@ the matcher is broad and `PROTECTED_PREFIXES` stays the single source of truth.
 
 ```ts
 User { name 2–60, email unique+lowercase, passwordHash select:false, timestamps }
-Book { userId ref User, title 1–200, author 1–120, coverUrl?, tags[] max 8,
-       status 'want-to-read'|'reading'|'completed', timestamps }
+Book { userId ref User, title 1–200, author 1–120, coverUrl?, notes? max 2000,
+       tags[] max 8, status 'want-to-read'|'reading'|'completed', timestamps }
 ```
 
 Indexes — every one leads with `userId`, because every query does:
@@ -253,6 +253,15 @@ accessibility warning by breaking accessibility.
 | Progress %, rating, page count, publisher | Declined during scoping |
 | Footer social icons, "About"/"Contact" nav | No destinations — same dead-link defect |
 | Terms / Privacy links | Neither page exists, so the text is emphasised rather than linked |
+
+**Notes were added back** after the original scoping cut them. They are the
+reader's own text — nothing is fetched — which is what makes them safe to ship:
+no external dependency and nothing invented.
+
+The book detail page links out to an **Open Library search** for the title and
+author. Deliberately a search, not an availability claim: asserting a book "can
+be read online" without querying an API would be inventing information, the same
+defect as every dead link cut above. The label says exactly what it does.
 
 **Design language unified to dark + gold.** The mockups contain two incompatible
 systems — landing, register and dashboard are dark navy with warm gold, while the

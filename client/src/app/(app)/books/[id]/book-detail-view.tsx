@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   CalendarDays,
   Clock,
+  ExternalLink,
   Pencil,
   TriangleAlert,
   Trash2,
@@ -153,8 +154,38 @@ export function BookDetailView({ id }: { id: string }) {
               Delete Book
             </Button>
           </div>
+
+          {/*
+            A search, not an availability claim. Nothing here checks whether the
+            book can actually be read online — asserting that without an API
+            would be inventing information, the same defect as a nav link that
+            goes nowhere. It opens an Open Library search for this exact title
+            and author, and says so.
+          */}
+          <a
+            href={`https://openlibrary.org/search?q=${encodeURIComponent(
+              `${book.title} ${book.author}`,
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-ring mt-4 inline-flex w-fit items-center gap-1.5 rounded-lg text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
+          >
+            Look this up on Open Library
+            <ExternalLink aria-hidden className="size-3.5" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
         </div>
       </article>
+
+      {book.notes && (
+        <section className="surface-sheen rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <h2 className="font-medium">About this book</h2>
+          {/* whitespace-pre-line so the reader's paragraph breaks survive. */}
+          <p className="mt-3 leading-relaxed whitespace-pre-line text-foreground/85">
+            {book.notes}
+          </p>
+        </section>
+      )}
 
       <ConfirmDialog
         open={confirming}

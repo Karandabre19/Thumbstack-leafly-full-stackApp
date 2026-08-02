@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { BOOK_STATUSES, MAX_TAGS_PER_BOOK } from "../models/Book";
+import {
+  BOOK_STATUSES,
+  MAX_NOTES_LENGTH,
+  MAX_TAGS_PER_BOOK,
+} from "../models/Book";
 
 const MAX_TAG_LENGTH = 30;
 
@@ -61,12 +65,22 @@ const authorField = z
   .min(1, "Author is required")
   .max(120, "Author must be under 120 characters");
 
+/**
+ * Like coverUrl, an empty string is meaningful: it is how the client clears an
+ * existing note, and the service turns it into a `$unset`.
+ */
+const notesField = z
+  .string()
+  .trim()
+  .max(MAX_NOTES_LENGTH, `Notes must be under ${MAX_NOTES_LENGTH} characters`);
+
 const statusField = z.enum(BOOK_STATUSES);
 
 export const createBookSchema = z.object({
   title: titleField,
   author: authorField,
   coverUrl: coverUrlField.optional(),
+  notes: notesField.optional(),
   tags: tagsField.optional().default([]),
   status: statusField.default("want-to-read"),
 });
@@ -87,6 +101,7 @@ export const updateBookSchema = z
     title: titleField.optional(),
     author: authorField.optional(),
     coverUrl: coverUrlField.optional(),
+    notes: notesField.optional(),
     tags: tagsField.optional(),
     status: statusField.optional(),
   })

@@ -11,7 +11,8 @@ import { TextField } from "@/components/shared/text-field";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Label } from "@/components/ui/label";
-import { STATUS_META } from "@/lib/constants";
+import { Textarea } from "@/components/ui/textarea";
+import { MAX_NOTES_LENGTH, STATUS_META } from "@/lib/constants";
 import { applyServerFieldErrors } from "@/lib/form-errors";
 import { bookFormSchema, type BookFormValues } from "@/lib/schemas/book";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ const EMPTY: BookFormValues = {
   title: "",
   author: "",
   coverUrl: undefined,
+  notes: "",
   tags: [],
   status: "want-to-read",
 };
@@ -59,6 +61,7 @@ export function BookForm({
   // useWatch, not watch(): watch() returns a new function each render and
   // makes React Compiler bail out of memoising this whole component.
   const title = useWatch({ control, name: "title" });
+  const notes = useWatch({ control, name: "notes" });
 
   async function submit(values: BookFormValues) {
     try {
@@ -170,6 +173,30 @@ export function BookForm({
           id="book-cover-message"
           error={errors.coverUrl?.message}
         />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="book-notes" className="text-foreground/85">
+          Notes{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
+        </Label>
+        <Textarea
+          id="book-notes"
+          rows={4}
+          maxLength={MAX_NOTES_LENGTH}
+          placeholder="Why you added it, what you thought, where you left off…"
+          aria-invalid={Boolean(errors.notes) || undefined}
+          aria-describedby="book-notes-message"
+          className="min-h-28 rounded-xl bg-white/3"
+          {...register("notes")}
+        />
+        <div className="flex items-start justify-between gap-3">
+          <FieldMessage id="book-notes-message" error={errors.notes?.message} />
+          {/* Live count, so the cap is visible before it is hit. */}
+          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+            {notes?.length ?? 0}/{MAX_NOTES_LENGTH}
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">

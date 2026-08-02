@@ -16,11 +16,15 @@ export type BookStatus = (typeof BOOK_STATUSES)[number];
 
 export const MAX_TAGS_PER_BOOK = 8;
 
+export const MAX_NOTES_LENGTH = 2000;
+
 export interface BookAttrs {
   userId: Types.ObjectId;
   title: string;
   author: string;
   coverUrl?: string;
+  /** The reader's own note — never fetched from anywhere. */
+  notes?: string;
   tags: string[];
   status: BookStatus;
   createdAt: Date;
@@ -39,6 +43,7 @@ const bookSchema = new Schema<BookAttrs, Model<BookAttrs>>(
     title: { type: String, required: true, trim: true, minlength: 1, maxlength: 200 },
     author: { type: String, required: true, trim: true, minlength: 1, maxlength: 120 },
     coverUrl: { type: String, trim: true },
+    notes: { type: String, trim: true, maxlength: MAX_NOTES_LENGTH },
     tags: {
       type: [String],
       default: [],
