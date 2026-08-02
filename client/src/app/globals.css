@@ -1,26 +1,283 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Leafly ships dark-only, but the `dark` class still goes on <html>: shadcn's
+   primitives are written with `dark:` utilities, and without the class none of
+   them ever fire. See src/app/layout.tsx. */
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* ── surfaces & text ──────────────────────────────────────────────── */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* ── reading status ───────────────────────────────────────────────────
+     Drives `bg-status-reading/12`, `text-status-completed`, `border-status-want/25`.
+     Consumers must use whole literal class strings — Tailwind's scanner cannot
+     resolve `bg-status-${status}`. See lib/constants.ts STATUS_META. */
+  --color-status-total: var(--status-total);
+  --color-status-reading: var(--status-reading);
+  --color-status-completed: var(--status-completed);
+  --color-status-want: var(--status-want);
+
+  /* ── typography ───────────────────────────────────────────────────────
+     Two faces, no more. Geist Sans carries every pixel of UI; Instrument Serif
+     is reserved for display type and is what stops Leafly reading as an
+     admin panel. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  /* Card, dialog and sheet titles reach for `font-heading`. It maps to sans on
+     purpose: a card title inside a book grid is UI chrome, not display type.
+     The serif is reserved for hero and page titles. */
+  --font-heading: var(--font-sans);
+
+  /* ── radius ───────────────────────────────────────────────────────────
+     One knob. Buttons land on `lg` (12px), cards on `xl`/`2xl` (17/22px). */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+
+  /* ── elevation ────────────────────────────────────────────────────────
+     On a dark surface, depth reads as a dark spread plus a faint top highlight
+     rather than a drop shadow alone. `glow` is reserved for primary CTAs. */
+  --shadow-card:
+    0 1px 2px oklch(0 0 0 / 0.4), 0 8px 24px -12px oklch(0 0 0 / 0.5);
+  --shadow-elevated:
+    0 2px 4px oklch(0 0 0 / 0.45), 0 16px 40px -16px oklch(0 0 0 / 0.6);
+  --shadow-glow:
+    0 0 0 1px oklch(0.7999 0.1146 79.33 / 0.22),
+    0 8px 32px -10px oklch(0.7999 0.1146 79.33 / 0.3);
+
+  /* ── motion ───────────────────────────────────────────────────────────
+     `emphasized` is the house curve: fast out, soft settle. */
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --radius: 0.75rem;
+
+  /* Deep navy-black. Not pure black — the blue cast is what makes the gold
+     read as warm rather than yellow. */
+  --background: oklch(0.1693 0.0245 265.16);
+  --foreground: oklch(0.9421 0.0104 261.79);
+
+  --card: oklch(0.2204 0.0416 264.83);
+  --card-foreground: oklch(0.9421 0.0104 261.79);
+
+  --popover: oklch(0.2344 0.0446 266.18);
+  --popover-foreground: oklch(0.9421 0.0104 261.79);
+
+  /* Warm gold. Primary actions, active navigation, focus. */
+  --primary: oklch(0.7999 0.1146 79.33);
+  --primary-foreground: oklch(0.1693 0.0245 265.16);
+
+  --secondary: oklch(0.2917 0.0484 265.42);
+  --secondary-foreground: oklch(0.9421 0.0104 261.79);
+
+  --muted: oklch(0.2585 0.0418 265.86);
+  --muted-foreground: oklch(0.6735 0.0359 260.99);
+
+  --accent: oklch(0.2585 0.0418 265.86);
+  --accent-foreground: oklch(0.9421 0.0104 261.79);
+
+  --destructive: oklch(0.6959 0.1645 22.29);
+  --destructive-foreground: oklch(0.9421 0.0104 261.79);
+
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.7999 0.1146 79.33);
+
+  /* Status hues, per the dashboard mockup. `want` is deliberately the same
+     gold as --primary: "want to read" is the call to action. */
+  --status-total: oklch(0.599 0.2299 286.2);
+  --status-reading: oklch(0.6494 0.1499 255.33);
+  --status-completed: oklch(0.7359 0.1642 155.38);
+  --status-want: oklch(0.7999 0.1146 79.33);
+
+  /* Scrollbar thumb — --border is too faint to grab. */
+  --scrollbar-thumb: oklch(1 0 0 / 14%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* Faint warm bloom from the top, echoing the mockup's lit bookshelf. */
+    background-image: radial-gradient(
+      120rem 40rem at 50% -20rem,
+      oklch(0.7999 0.1146 79.33 / 0.05),
+      transparent 70%
+    );
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: oklch(0.7999 0.1146 79.33 / 0.28);
+    color: var(--foreground);
+  }
+
+  /* Focus is gold and always visible. shadcn primitives handle their own via
+     `focus-visible:ring-ring`; this covers links and anything hand-rolled. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 9999px;
+  }
+
+  /* Sonner reads these directly, so toasts inherit the palette without any
+     !important overrides fighting its stylesheet. */
+  [data-sonner-toaster] {
+    --normal-bg: var(--popover);
+    --normal-text: var(--popover-foreground);
+    --normal-border: var(--border);
+    --border-radius: var(--radius-lg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── utilities ─────────────────────────────────────────────────────────── */
+
+/* Page gutter. Every full-width screen wraps in this so horizontal rhythm is
+   identical across marketing, auth, and app shells. */
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Vertical rhythm for stacked landing sections. */
+@utility section-y {
+  padding-block: 4rem;
+
+  @media (width >= 40rem) {
+    padding-block: 5.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-block: 7rem;
+  }
+}
+
+/* Display type. Instrument Serif needs negative tracking and tight leading at
+   large sizes or it reads loose. Bundled so no two headings disagree. */
+@utility text-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+/* Hairline top highlight — the cheap trick that makes a dark card look lit
+   rather than flat. Pairs with shadow-card. */
+@utility surface-sheen {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      oklch(1 0 0 / 0.1),
+      transparent
+    );
+    pointer-events: none;
+  }
+}
+
+/* Opt-in focus ring for hand-rolled interactive elements (cards acting as
+   links, custom triggers) that aren't built on a shadcn primitive. */
+@utility focus-ring {
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Honour the OS setting globally rather than per-component. Framer Motion's
+   useReducedMotion covers JS animation; this covers CSS. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -20,7 +20,7 @@ large one executed at 70%.
 ## 2. Established facts about the environment
 
 These were verified against the installed packages and the shipped Next.js docs
-(`apps/web/node_modules/next/dist/docs/`), not from memory. `client/AGENTS.md` warns that this
+(`client/node_modules/next/dist/docs/`), not from memory. `client/AGENTS.md` warns that this
 Next.js version diverges from model training data; that warning is accurate.
 
 | Fact | Value | Consequence |
@@ -37,7 +37,7 @@ Next.js version diverges from model training data; that warning is accurate.
 
 1. **`middleware.ts` is deprecated and renamed `proxy.ts`.** The file exports `proxy`, not
    `middleware`. Runtime is **Node.js and not configurable**; the edge runtime is unavailable in
-   `proxy`. File lives at `apps/web/src/proxy.ts` (same level as `app/`).
+   `proxy`. File lives at `client/src/proxy.ts` (same level as `app/`).
 2. **Async request APIs are enforced.** `cookies()`, `headers()`, `draftMode()`, and `params` /
    `searchParams` in pages and layouts are Promise-only. The synchronous fallback from 15 is gone.
 3. **`next typegen`** generates global `PageProps<'/books/[id]'>`, `LayoutProps<…>`, and
@@ -128,7 +128,7 @@ not preclude.
 
 ### 4.1 Request topology
 
-The browser never contacts Express directly. `apps/web/next.config.ts` rewrites `/api/:path*` to
+The browser never contacts Express directly. `client/next.config.ts` rewrites `/api/:path*` to
 the Express origin:
 
 ```
@@ -159,7 +159,7 @@ Express still sets a permissive-but-correct `cors` config for direct access duri
 Two checks with two different jobs. Stating the split explicitly because conflating them is the
 common failure:
 
-- **`apps/web/src/proxy.ts`** checks only that the session cookie *exists*, and redirects
+- **`client/src/proxy.ts`** checks only that the session cookie *exists*, and redirects
   accordingly. This is a **UX concern** — it prevents the flash of protected content and sends
   signed-in users away from `/login`. It never validates the signature. The web app does not hold
   the JWT secret.
@@ -186,12 +186,11 @@ JS, and images from loading.
 
 ### 4.3 Repository layout
 
-Renamed to match the brief (`client/` → `apps/web`, `api/` → `apps/api`) and unified on **pnpm**
-via a root workspace. `pnpm -r --parallel dev` starts both. This is a pnpm workspace, **not
-Turborepo**.
+Two sibling folders at the repository root — `client/` for the Next.js app, `api/` for Express.
+Each installs and runs independently; there is no workspace tooling and **no Turborepo**.
 
 ```
-apps/api/src/
+api/src/
   config/          env.ts (zod-validated), db.ts
   models/          User.ts, Book.ts
   schemas/         auth.schema.ts, book.schema.ts        ← zod, wire shapes
@@ -202,7 +201,7 @@ apps/api/src/
   utils/           AppError.ts, jwt.ts
   app.ts           server.ts           seed.ts
 
-apps/web/src/
+client/src/
   app/
     layout.tsx                      fonts, providers, <html data-scroll-behavior="smooth">
     globals.css                     Tailwind v4 @theme tokens
@@ -508,7 +507,7 @@ rather than exercising a line of code:
 Test 2 is the one that matters. Every other claim in this spec is an assertion; that one is a
 demonstration.
 
-`apps/api/src/seed.ts` populates a demo account with ~12 books across all three statuses, so a
+`api/src/seed.ts` populates a demo account with ~12 books across all three statuses, so a
 reviewer opening the app sees the populated dashboard rather than an empty state. Empty states are
 still reachable via filters and are still designed.
 
@@ -543,8 +542,8 @@ the essay to protect the setup steps throws away the reasoning the brief explici
 
 Also:
 
-- `.env.example` in both apps — both `.env` files are currently 0 bytes and need populating
-- `pnpm dev` at the root runs both apps via `pnpm -r --parallel`
+- `.env.example` in both `client/` and `api/`
+- Each app is started from its own folder; the README documents both commands
 
 ## 12. Out of scope
 
