@@ -17,6 +17,8 @@ export interface Book {
   title: string;
   author: string;
   coverUrl?: string;
+  /** A PDF the reader attached. Absent means there is nothing to read here. */
+  pdfUrl?: string;
   /** The reader's own note. Absent when they haven't written one. */
   notes?: string;
   tags: string[];

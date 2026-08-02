@@ -55,6 +55,7 @@ export function EditBookView({ id }: { id: string }) {
           title: book.title,
           author: book.author,
           coverUrl: book.coverUrl,
+          pdfUrl: book.pdfUrl,
           // "" rather than undefined: the textarea is controlled, and React
           // warns when a controlled input flips from undefined to a value.
           notes: book.notes ?? "",

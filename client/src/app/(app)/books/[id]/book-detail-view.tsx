@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  BookOpen,
   CalendarDays,
   Clock,
   ExternalLink,
@@ -15,6 +16,14 @@ import {
 import { BookCover } from "@/components/books/book-cover";
 import { StatusSelect } from "@/components/books/status-select";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,6 +46,7 @@ export function BookDetailView({ id }: { id: string }) {
   const { data: book, isPending, isError, error } = useBook(id);
   const deleteBook = useDeleteBook();
   const [confirming, setConfirming] = React.useState(false);
+  const [readDialog, setReadDialog] = React.useState(false);
 
   const backLink = (
     <ButtonLink
@@ -156,24 +166,33 @@ export function BookDetailView({ id }: { id: string }) {
           </div>
 
           {/*
-            A search, not an availability claim. Nothing here checks whether the
-            book can actually be read online — asserting that without an API
-            would be inventing information, the same defect as a nav link that
-            goes nowhere. It opens an Open Library search for this exact title
-            and author, and says so.
+            Read opens the attached PDF when there is one. When there isn't, it
+            says so plainly and offers a search — it never implies the book is
+            readable online, because nothing here checks that.
           */}
-          <a
-            href={`https://openlibrary.org/search?q=${encodeURIComponent(
-              `${book.title} ${book.author}`,
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="focus-ring mt-4 inline-flex w-fit items-center gap-1.5 rounded-lg text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
-          >
-            Look this up on Open Library
-            <ExternalLink aria-hidden className="size-3.5" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
+          <div className="mt-4">
+            {book.pdfUrl ? (
+              <ButtonLink
+                href={book.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-11 rounded-xl"
+              >
+                <BookOpen />
+                Read
+                <span className="sr-only">(opens the PDF in a new tab)</span>
+              </ButtonLink>
+            ) : (
+              <Button
+                variant="outline"
+                className="h-11 rounded-xl"
+                onClick={() => setReadDialog(true)}
+              >
+                <BookOpen />
+                Read
+              </Button>
+            )}
+          </div>
         </div>
       </article>
 
@@ -186,6 +205,42 @@ export function BookDetailView({ id }: { id: string }) {
           </p>
         </section>
       )}
+
+      {/* Shown when Read is pressed on a book with no PDF attached. */}
+      <Dialog open={readDialog} onOpenChange={setReadDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>No PDF attached</DialogTitle>
+            <DialogDescription>
+              There&rsquo;s no file to open for &ldquo;{book.title}&rdquo;. You
+              can attach one, or search for it online — Leafly doesn&rsquo;t
+              know whether a copy exists.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-end">
+            <ButtonLink
+              href={`https://openlibrary.org/search?q=${encodeURIComponent(
+                `${book.title} ${book.author}`,
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              className="h-11 rounded-xl"
+            >
+              Search Open Library
+              <ExternalLink />
+              <span className="sr-only">(opens in a new tab)</span>
+            </ButtonLink>
+            <ButtonLink
+              href={ROUTES.editBook(book.id)}
+              className="h-11 rounded-xl"
+            >
+              Attach a PDF
+            </ButtonLink>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDialog
         open={confirming}

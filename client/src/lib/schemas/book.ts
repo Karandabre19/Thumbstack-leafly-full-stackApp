@@ -24,6 +24,9 @@ export const bookFormSchema = z.object({
   coverUrl: z
     .union([z.url("Enter a valid image URL"), z.literal("")])
     .optional(),
+  pdfUrl: z
+    .union([z.url("Enter a valid PDF URL"), z.literal("")])
+    .optional(),
   // "" means "clear the note" and is passed through to the API as-is.
   notes: z
     .string()

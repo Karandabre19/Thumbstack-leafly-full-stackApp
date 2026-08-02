@@ -5,6 +5,7 @@ import { BookText, Loader2, PenLine } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { CoverInput } from "@/components/books/cover-input";
+import { PdfInput } from "@/components/books/pdf-input";
 import { TagInput } from "@/components/books/tag-input";
 import { FieldMessage } from "@/components/shared/field-message";
 import { TextField } from "@/components/shared/text-field";
@@ -22,6 +23,7 @@ const EMPTY: BookFormValues = {
   title: "",
   author: "",
   coverUrl: undefined,
+  pdfUrl: undefined,
   notes: "",
   tags: [],
   status: "want-to-read",
@@ -71,6 +73,8 @@ export function BookForm({
         "title",
         "author",
         "coverUrl",
+        "pdfUrl",
+        "notes",
         "tags",
         "status",
       ]);
@@ -173,6 +177,21 @@ export function BookForm({
           id="book-cover-message"
           error={errors.coverUrl?.message}
         />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label className="text-foreground/85">
+          Book PDF{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
+        </Label>
+        <Controller
+          control={control}
+          name="pdfUrl"
+          render={({ field }) => (
+            <PdfInput value={field.value} onChange={field.onChange} />
+          )}
+        />
+        <FieldMessage id="book-pdf-message" error={errors.pdfUrl?.message} />
       </div>
 
       <div className="flex flex-col gap-1.5">

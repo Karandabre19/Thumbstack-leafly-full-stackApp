@@ -23,6 +23,8 @@ export interface BookAttrs {
   title: string;
   author: string;
   coverUrl?: string;
+  /** A PDF the reader supplied. Absent means there is nothing to read here. */
+  pdfUrl?: string;
   /** The reader's own note — never fetched from anywhere. */
   notes?: string;
   tags: string[];
@@ -43,6 +45,7 @@ const bookSchema = new Schema<BookAttrs, Model<BookAttrs>>(
     title: { type: String, required: true, trim: true, minlength: 1, maxlength: 200 },
     author: { type: String, required: true, trim: true, minlength: 1, maxlength: 120 },
     coverUrl: { type: String, trim: true },
+    pdfUrl: { type: String, trim: true },
     notes: { type: String, trim: true, maxlength: MAX_NOTES_LENGTH },
     tags: {
       type: [String],

@@ -53,6 +53,9 @@ const tagsField = z
  */
 const coverUrlField = z.union([z.url("Enter a valid image URL"), z.literal("")]);
 
+/** Same "" -> clear convention as the cover. */
+const pdfUrlField = z.union([z.url("Enter a valid PDF URL"), z.literal("")]);
+
 const titleField = z
   .string()
   .trim()
@@ -80,6 +83,7 @@ export const createBookSchema = z.object({
   title: titleField,
   author: authorField,
   coverUrl: coverUrlField.optional(),
+  pdfUrl: pdfUrlField.optional(),
   notes: notesField.optional(),
   tags: tagsField.optional().default([]),
   status: statusField.default("want-to-read"),
@@ -101,6 +105,7 @@ export const updateBookSchema = z
     title: titleField.optional(),
     author: authorField.optional(),
     coverUrl: coverUrlField.optional(),
+    pdfUrl: pdfUrlField.optional(),
     notes: notesField.optional(),
     tags: tagsField.optional(),
     status: statusField.optional(),

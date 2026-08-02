@@ -14,6 +14,7 @@ export interface PublicBook {
   title: string;
   author: string;
   coverUrl?: string;
+  pdfUrl?: string;
   notes?: string;
   tags: string[];
   status: BookStatus;
@@ -35,6 +36,7 @@ export function toPublicBook(book: BookDocument): PublicBook {
     author: book.author,
     // Omitted rather than sent as null — the client type has these optional.
     ...(book.coverUrl ? { coverUrl: book.coverUrl } : {}),
+    ...(book.pdfUrl ? { pdfUrl: book.pdfUrl } : {}),
     ...(book.notes ? { notes: book.notes } : {}),
     tags: book.tags,
     status: book.status,
@@ -128,12 +130,12 @@ export async function updateBook(
 ): Promise<BookDocument> {
   assertValidId(bookId);
 
-  const { coverUrl, notes, ...rest } = input;
+  const { coverUrl, pdfUrl, notes, ...rest } = input;
   const update: UpdateQuery<BookAttrs> = { $set: { ...rest } };
 
   // An empty string means "remove this". Assigning undefined would be a no-op
   // in Mongo, so clearing has to be an explicit $unset.
-  for (const [field, value] of Object.entries({ coverUrl, notes })) {
+  for (const [field, value] of Object.entries({ coverUrl, pdfUrl, notes })) {
     if (value === undefined) continue;
 
     if (value === "") {

@@ -60,6 +60,10 @@ export const MAX_NOTES_LENGTH = 2000;
 /** Search is debounced before it reaches the URL, not before it reaches state. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
+export const PDF_UPLOAD = {
+  maxBytes: 20 * 1024 * 1024,
+} as const;
+
 export const COVER_UPLOAD = {
   maxBytes: 5 * 1024 * 1024,
   acceptedTypes: ["image/png", "image/jpeg", "image/webp"],
