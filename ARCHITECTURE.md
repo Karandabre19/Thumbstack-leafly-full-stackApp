@@ -269,10 +269,19 @@ book detail and add-book screens are light with indigo. The brief specifies dark
 only, so those two screens were redrawn in the dark language; the light mockups
 remain reference for layout and hierarchy, never for colour.
 
-**Dashboard and Books are separate screens.** The desktop mockup puts stats,
-filters and the full grid on the dashboard while also linking to "My Books" — as
-drawn they are the same page. The dashboard is now stats plus Currently Reading
-plus recent additions; `/books` is the full library.
+**Dashboard follows the mockup literally.** It carries stats, filters and the
+full library, exactly as `desktop_dashboard.png` draws it.
+
+An earlier revision split them — dashboard for stats and recent activity,
+`/books` for the library — because the mockup gives two nav items the same
+content. That was reversed in favour of matching the approved design. The cost
+is acknowledged: **`/books` now renders the same screen as `/dashboard`**, so the
+sidebar has two routes to one destination.
+
+What keeps that from being duplicated code: both screens compose the same
+`FiltersBar` and `BooksGrid` over the same `useBookFilters` hook, and filters
+live in the URL — so `?status=reading` behaves identically on either route and
+there is exactly one implementation of the library view.
 
 **No pagination.** Not in the requirements, and a personal library is tens of
 books. It would add URL state, query-key state, a pager, and an empty-page edge

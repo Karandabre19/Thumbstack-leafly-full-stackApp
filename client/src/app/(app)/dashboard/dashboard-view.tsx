@@ -1,34 +1,32 @@
 "use client";
 
-import { ArrowRight, BookOpen, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { BooksGrid } from "@/components/books/books-grid";
+import { FiltersBar } from "@/components/books/filters-bar";
 import { StatTiles } from "@/components/books/stat-tiles";
-import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
-import { useBooks, useBookStats } from "@/hooks/use-books";
+import { useBookFilters } from "@/hooks/use-book-filters";
+import { useBooks, useBookStats, useBookTags } from "@/hooks/use-books";
 import { ROUTES } from "@/lib/constants";
 
-const PREVIEW_COUNT = 4;
-
 /**
- * Stats, a "Currently reading" shelf, and a recent-additions preview.
+ * Laid out as the desktop mockup draws it: stats, then filters, then the full
+ * library.
  *
- * The full library with search and filters lives at /books — the desktop
- * mockup put both on one screen while also linking to "My Books", which would
- * have made them the same page.
- *
- * One books request, not two: the API returns the whole shelf (there is no
- * pagination), so "currently reading" is derived here rather than refetched
- * with a status filter.
+ * Filters come from the shared `useBookFilters` hook, so they live in the URL
+ * and behave identically to /books — the same `?status=reading` link works on
+ * either screen.
  */
 export function DashboardView() {
+  const { filters, view, hasActiveFilters, clearFilters } = useBookFilters();
   const stats = useBookStats();
-  const books = useBooks({});
+  const books = useBooks(filters);
+  const { data: tags = [] } = useBookTags();
 
-  const all = books.data?.items ?? [];
-  const reading = all.filter((book) => book.status === "reading");
+  const items = books.data?.items ?? [];
 
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
@@ -48,61 +46,31 @@ export function DashboardView() {
 
       <StatTiles stats={stats.data} isPending={stats.isPending} />
 
-      <section className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-medium">Currently reading</h2>
-          {reading.length > PREVIEW_COUNT && (
-            <ButtonLink
-              href={`${ROUTES.books}?status=reading`}
-              variant="ghost"
-              size="sm"
-            >
-              View all
-              <ArrowRight />
-            </ButtonLink>
-          )}
-        </div>
-
-        {!books.isPending && reading.length === 0 ? (
-          <EmptyState
-            icon={BookOpen}
-            title="Nothing on the go"
-            description="Set a book's status to Reading and it will appear here."
-            action={
-              <ButtonLink href={ROUTES.books} variant="outline">
-                Browse your library
-              </ButtonLink>
-            }
-          />
-        ) : (
-          <BooksGrid
-            books={reading.slice(0, PREVIEW_COUNT)}
-            isPending={books.isPending}
-            isError={books.isError}
-            onRetry={() => void books.refetch()}
-          />
-        )}
-      </section>
+      <FiltersBar tags={tags} />
 
       <section className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-medium">Recently added</h2>
-          <ButtonLink href={ROUTES.books} variant="ghost" size="sm">
-            View all
-            <ArrowRight />
-          </ButtonLink>
-        </div>
+        <h2 className="text-lg font-medium">Your Books</h2>
 
         <BooksGrid
-          books={all.slice(0, PREVIEW_COUNT)}
+          books={items}
+          view={view}
           isPending={books.isPending}
           isError={books.isError}
           onRetry={() => void books.refetch()}
+          // Tells the empty state whether this is a fresh library or a filter
+          // that matched nothing — two different messages and actions.
+          filtered={hasActiveFilters}
           emptyAction={
-            <ButtonLink href={ROUTES.newBook}>
-              <Plus />
-              Add your first book
-            </ButtonLink>
+            hasActiveFilters ? (
+              <Button variant="outline" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            ) : (
+              <ButtonLink href={ROUTES.newBook}>
+                <Plus />
+                Add your first book
+              </ButtonLink>
+            )
           }
         />
       </section>
