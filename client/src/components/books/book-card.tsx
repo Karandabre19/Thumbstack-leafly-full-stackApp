@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Pencil, Trash2 } from "lucide-react";
+import { BookOpen, Pencil, Trash2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 
 import { BookCover } from "@/components/books/book-cover";
@@ -39,7 +39,25 @@ export function BookCard({
   const isHorizontal = orientation === "horizontal";
 
   const actions = (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-0.5">
+      {/*
+        Read only appears when there is actually a PDF to open. On the detail
+        page the button can afford to explain itself in a dialog; on a card it
+        would just be a control that does nothing, so it is absent instead.
+      */}
+      {book.pdfUrl && (
+        <ButtonLink
+          href={book.pdfUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="ghost"
+          size="icon"
+          aria-label={`Read ${book.title}`}
+          className="size-11 text-primary sm:size-9"
+        >
+          <BookOpen />
+        </ButtonLink>
+      )}
       {/* 44px on touch, tightening to 36px from `sm` up where a mouse is
           precise — the shadcn default of 32px is below the touch minimum. */}
       <ButtonLink
@@ -80,15 +98,17 @@ export function BookCard({
       </p>
 
       {book.tags.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {book.tags.slice(0, 3).map((tag) => (
+        // Two tags, not three — a third pushes the row onto a second line on a
+        // narrow card, which is most of the height this change reclaims.
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {book.tags.slice(0, 2).map((tag) => (
             <Badge key={tag} variant="secondary" className="font-normal">
               {tag}
             </Badge>
           ))}
-          {book.tags.length > 3 && (
+          {book.tags.length > 2 && (
             <Badge variant="secondary" className="font-normal">
-              +{book.tags.length - 3}
+              +{book.tags.length - 2}
             </Badge>
           )}
         </div>
@@ -107,33 +127,32 @@ export function BookCard({
         ease: [0.22, 1, 0.36, 1],
       }}
       className={cn(
-        "group surface-sheen relative rounded-2xl border border-border bg-card p-3.5 transition-[border-color,transform,box-shadow] duration-200",
+        "group surface-sheen relative rounded-2xl border border-border bg-card p-3 transition-[border-color,transform,box-shadow] duration-200",
         "hover:-translate-y-px hover:border-white/15 hover:shadow-elevated",
         // `vertical` is really "horizontal on phones, vertical from sm up" —
         // spec §9.1 puts the cover beside the meta on mobile and above it on
         // desktop. Done in CSS, not a breakpoint hook, so there is no
         // hydration mismatch and no flash of the wrong layout.
-        isHorizontal ? "flex gap-3.5" : "flex gap-3.5 sm:flex-col sm:gap-0",
+        isHorizontal ? "flex gap-3" : "flex gap-3 sm:flex-col sm:gap-0",
       )}
     >
       <BookCover
         title={book.title}
         coverUrl={book.coverUrl}
         className={cn(
-          "h-28 w-20 shrink-0",
-          !isHorizontal && "sm:mb-3.5 sm:aspect-3/4 sm:h-auto sm:w-full",
+          "h-24 w-18 shrink-0",
+          // 4:5 rather than a book's natural 3:4 — the cover drives almost all
+          // of the card's height, and object-cover crops rather than squashes.
+          !isHorizontal && "sm:mb-3 sm:aspect-4/5 sm:h-auto sm:w-full",
         )}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {meta}
 
-        <div
-          className={cn(
-            "mt-auto flex items-center gap-2 pt-3",
-            isHorizontal ? "justify-between" : "justify-between",
-          )}
-        >
+        {/* wrap, because a book with a PDF has four controls here and a narrow
+            card would otherwise overflow them. */}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2.5">
           {/* Sits above the stretched link so the dropdown stays clickable. */}
           <div className="relative z-10">
             <StatusSelect bookId={book.id} status={book.status} />
