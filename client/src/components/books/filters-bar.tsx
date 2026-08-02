@@ -75,7 +75,18 @@ export function FiltersBar({ tags }: { tags: string[] }) {
               }
             >
               <SelectTrigger className="h-11 min-w-40 rounded-xl bg-white/3">
-                <SelectValue />
+                {/*
+                  Base UI renders the raw *value* unless given a mapper — with
+                  a bare <SelectValue /> the trigger showed the literal
+                  "__all__" sentinel instead of a label.
+                */}
+                <SelectValue>
+                  {(value) =>
+                    value === ALL
+                      ? "All Statuses"
+                      : (STATUS_META[value as BookStatus]?.label ?? "All Statuses")
+                  }
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>All Statuses</SelectItem>
@@ -99,7 +110,9 @@ export function FiltersBar({ tags }: { tags: string[] }) {
               }
             >
               <SelectTrigger className="h-11 min-w-40 rounded-xl bg-white/3">
-                <SelectValue />
+                <SelectValue>
+                  {(value) => (value === ALL ? "All Tags" : String(value))}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>All Tags</SelectItem>

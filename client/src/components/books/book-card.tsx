@@ -140,9 +140,13 @@ export function BookCard({
         title={book.title}
         coverUrl={book.coverUrl}
         className={cn(
-          "h-24 w-18 shrink-0",
-          // 4:5 rather than a book's natural 3:4 — the cover drives almost all
-          // of the card's height, and object-cover crops rather than squashes.
+          // Taller on phones than the meta column needs, so it reads as a book
+          // jacket rather than a thumbnail — it costs no card height, because
+          // the title/tags/actions stack is taller than the cover either way.
+          "h-28 w-20 shrink-0",
+          // 4:5 rather than a book's natural 3:4 — in the vertical layout the
+          // cover drives almost all the height, and object-cover crops rather
+          // than squashes.
           !isHorizontal && "sm:mb-3 sm:aspect-4/5 sm:h-auto sm:w-full",
         )}
       />
@@ -150,14 +154,18 @@ export function BookCard({
       <div className="flex min-w-0 flex-1 flex-col">
         {meta}
 
-        {/* wrap, because a book with a PDF has four controls here and a narrow
-            card would otherwise overflow them. */}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2.5">
+        {/*
+          `mr-auto` / `ml-auto` rather than `justify-between`: with four
+          controls a narrow card wraps the icons onto a second line, and
+          justify-between leaves them stranded on the left. This keeps status
+          left and icons right whether they share a line or not.
+        */}
+        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-2.5">
           {/* Sits above the stretched link so the dropdown stays clickable. */}
-          <div className="relative z-10">
+          <div className="relative z-10 mr-auto">
             <StatusSelect bookId={book.id} status={book.status} />
           </div>
-          <div className="relative z-10">{actions}</div>
+          <div className="relative z-10 ml-auto">{actions}</div>
         </div>
       </div>
     </motion.article>
