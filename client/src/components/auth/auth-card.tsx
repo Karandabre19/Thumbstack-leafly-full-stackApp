@@ -1,17 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
 import { Logo } from "@/components/layout/logo";
 import { ROUTES } from "@/lib/constants";
 
-/**
- * The form panel. Owns the heading block, the switch link, and the surface —
- * so Login and Register differ only in copy and the fields they pass as
- * children, not in layout.
- *
- * The switch link appears once per breakpoint, not twice: the desktop mockup
- * puts it top-right, the mobile mockup puts it under the form. Rendering both
- * everywhere would be the same destination twice on one screen.
- */
 export function AuthCard({
   title,
   subtitle,
@@ -27,17 +22,10 @@ export function AuthCard({
   switchHref: string;
   children: React.ReactNode;
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section className="flex flex-col rounded-3xl border border-border bg-card/70 p-6 sm:p-8 lg:p-10">
-      <div className="hidden justify-end lg:flex">
-        <SwitchLink
-          prompt={switchPrompt}
-          label={switchLabel}
-          href={switchHref}
-        />
-      </div>
-
-      {/* The desktop aside carries the logo; on mobile it has to live here. */}
       <Logo href={ROUTES.home} className="mb-6 h-8 lg:hidden" />
 
       <div className="text-center">
@@ -47,36 +35,32 @@ export function AuthCard({
 
       <div className="mt-8">{children}</div>
 
-      <div className="mt-6 text-center lg:hidden">
-        <SwitchLink
-          prompt={switchPrompt}
-          label={switchLabel}
-          href={switchHref}
-        />
-      </div>
-    </section>
-  );
-}
-
-/** Same link, two placements — desktop top-right, mobile below the form. */
-function SwitchLink({
-  prompt,
-  label,
-  href,
-}: {
-  prompt: string;
-  label: string;
-  href: string;
-}) {
-  return (
-    <span className="text-sm text-muted-foreground">
-      {prompt}{" "}
-      <Link
-        href={href}
-        className="focus-ring rounded-md font-medium text-primary hover:underline"
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: 0.4,
+          delay: reduceMotion ? 0 : 0.25,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="mt-8 border-t border-border pt-6 text-center"
       >
-        {label}
-      </Link>
-    </span>
+        <p className="text-sm text-muted-foreground">
+          {switchPrompt}{" "}
+          <Link
+            href={switchHref}
+            className="focus-ring group ml-0.5 inline-flex items-center gap-1 rounded-md font-medium text-primary"
+          >
+            <span className="underline-offset-4 group-hover:underline">
+              {switchLabel}
+            </span>
+            <ArrowRight
+              aria-hidden
+              className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+            />
+          </Link>
+        </p>
+      </motion.div>
+    </section>
   );
 }

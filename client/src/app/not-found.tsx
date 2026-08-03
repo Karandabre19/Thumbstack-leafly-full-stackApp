@@ -6,11 +6,6 @@ import { ROUTES } from "@/lib/constants";
 
 export const metadata = { title: "Page not found" };
 
-/**
- * Root 404. Lives outside every route group so it covers marketing, auth and
- * app URLs alike — which is why it carries its own logo and offers both a
- * signed-out and a signed-in destination rather than assuming either.
- */
 export default function NotFound() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-12 text-center">

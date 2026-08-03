@@ -26,15 +26,6 @@ const ASIDE: AuthAsideContent = {
   },
 };
 
-/**
- * proxy.ts appends `?next=` when it bounces a signed-out visitor here, so a
- * successful sign-in returns them to the page they actually wanted.
- *
- * `safeNextPath` rejects anything that is not a plain same-origin path —
- * without it, `?next=//evil.com` would turn sign-in into an open redirect.
- *
- * `searchParams` is a Promise in Next 16; the synchronous form is gone.
- */
 export default async function LoginPage({
   searchParams,
 }: {

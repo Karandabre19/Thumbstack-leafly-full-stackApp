@@ -8,14 +8,6 @@ import { BOOK_STATUSES, type BookFilters, type BookStatus } from "@/types/book";
 
 export type BookView = "grid" | "list";
 
-/**
- * Filters live in the URL, so state survives refresh, the back button, and
- * link sharing. This hook is the only place that reads or writes them.
- *
- * `view` is presentation-only: kept in the URL so a shared link preserves the
- * layout, but deliberately excluded from `filters` so it never reaches the API
- * or the query key.
- */
 export function useBookFilters() {
   const router = useRouter();
   const pathname = usePathname();
@@ -30,11 +22,6 @@ export function useBookFilters() {
   const q = searchParams.get("q") ?? undefined;
   const view: BookView = searchParams.get("view") === "list" ? "list" : "grid";
 
-  /**
-   * Keys are omitted rather than set to undefined. React Query hashes the key
-   * with JSON.stringify, and an absent key and an undefined one must not
-   * produce two cache entries for the same request.
-   */
   const filters = React.useMemo<BookFilters>(() => {
     const next: BookFilters = {};
     if (status) next.status = status;
@@ -53,8 +40,6 @@ export function useBookFilters() {
       }
 
       const query = params.toString();
-      // replace, not push: typing a search term should not stack twenty
-      // history entries the user has to back out of one at a time.
       router.replace(query ? `${pathname}?${query}` : pathname, {
         scroll: false,
       });
@@ -62,21 +47,8 @@ export function useBookFilters() {
     [pathname, router, searchParams],
   );
 
-  /**
-   * The input stays responsive while the URL — and therefore the query key —
-   * only updates once typing pauses.
-   */
   const [searchDraft, setSearchDraft] = React.useState(q ?? "");
 
-  /**
-   * The draft has to follow the URL when it changes from outside the input —
-   * Clear Filters, the back button, a shared link.
-   *
-   * Adjusted during render rather than in an effect: React re-runs this
-   * component immediately with the new state before touching the DOM, so
-   * there is no extra commit and no flash of the stale value. Doing it in an
-   * effect would render once with the old draft, then again with the new one.
-   */
   const [lastQ, setLastQ] = React.useState(q);
   if (q !== lastQ) {
     setLastQ(q);

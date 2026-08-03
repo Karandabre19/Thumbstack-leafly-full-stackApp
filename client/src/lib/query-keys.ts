@@ -1,15 +1,5 @@
 import type { BookFilters } from "@/types/book";
 
-/**
- * Keys are hierarchical so invalidation can be surgical or broad from the same
- * factory. After a status change, for example:
- *
- *   invalidateQueries({ queryKey: queryKeys.books.lists() })  // every filter combo
- *   invalidateQueries({ queryKey: queryKeys.books.stats() })  // the four tiles
- *
- * The intermediate `lists()` and `details()` levels exist for exactly that —
- * without them there is no way to invalidate all list variants at once.
- */
 export const queryKeys = {
   auth: {
     all: ["auth"] as const,

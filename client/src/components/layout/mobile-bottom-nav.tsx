@@ -11,14 +11,6 @@ import { cn } from "@/lib/utils";
 
 import { getActiveHref, NAV_ITEMS, type NavItem } from "./nav-items";
 
-/**
- * Bottom bar layout: Dashboard · [Add Book FAB] · My Books.
- *
- * The mockup has five slots — Dashboard, My Books, FAB, Add Book, Profile — but
- * Profile was cut from scope, and the FAB and the "Add Book" tab were the same
- * destination twice. Promoting Add Book to the FAB alone leaves two real
- * destinations flanking it, which is symmetric and has no duplicate targets.
- */
 const TAB_ITEMS: NavItem[] = NAV_ITEMS.filter(
   ({ href }) => href !== ROUTES.newBook,
 );
@@ -56,9 +48,6 @@ export function MobileBottomNav() {
                   <motion.span
                     layoutId="nav-indicator-bottom"
                     aria-hidden
-                    // Fixed width, centred — `inset-x` would stretch the
-                    // indicator across the whole column, which looks absurd on
-                    // a tablet where each tab is ~360px wide.
                     className="absolute top-0 left-1/2 h-0.5 w-10 -translate-x-1/2 rounded-full bg-primary"
                     transition={
                       reduceMotion
@@ -71,7 +60,6 @@ export function MobileBottomNav() {
                 {label}
               </Link>
 
-              {/* Reserve the centre column for the FAB after the first tab. */}
               {index === 0 && <div aria-hidden className="w-20 shrink-0" />}
             </React.Fragment>
           );

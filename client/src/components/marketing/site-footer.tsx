@@ -1,14 +1,6 @@
 import { Logo } from "@/components/layout/logo";
 import { APP_NAME, ROUTES } from "@/lib/constants";
 
-/**
- * Brand, one line, copyright.
- *
- * The mockup's Twitter/GitHub/Instagram icons are omitted — there are no
- * accounts to link to. The nav links are gone too: repeating Sign in and Get
- * Started here added a third and fourth copy of the same two destinations
- * already sitting in the header and the CTA section.
- */
 export function SiteFooter() {
   return (
     <footer className="border-t border-border/60">

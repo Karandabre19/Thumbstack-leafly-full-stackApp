@@ -48,16 +48,12 @@ export function EditBookView({ id }: { id: string }) {
       <PageHeader title="Edit Book" description={book.title} />
 
       <BookForm
-        // Keyed by id so navigating between two edit pages remounts the form
-        // with the right defaults instead of keeping the first book's values.
         key={book.id}
         defaultValues={{
           title: book.title,
           author: book.author,
           coverUrl: book.coverUrl,
           pdfUrl: book.pdfUrl,
-          // "" rather than undefined: the textarea is controlled, and React
-          // warns when a controlled input flips from undefined to a value.
           notes: book.notes ?? "",
           tags: book.tags,
           status: book.status,

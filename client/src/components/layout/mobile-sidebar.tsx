@@ -23,17 +23,6 @@ import { useCurrentUser } from "@/hooks/use-auth";
 
 import { initialsOf } from "./user-menu";
 
-/**
- * The slide-over drawer. It owns both its trigger and its open state — nothing
- * needs lifting into a client shell, which keeps the app layout a Server
- * Component.
- *
- * Enter/exit animation comes from Base UI's own `data-starting-style` /
- * `data-ending-style` CSS transitions rather than Motion. Base UI decides when
- * the popup unmounts, so wrapping it in AnimatePresence would put two
- * libraries in charge of the same lifecycle — and the CSS transition is
- * cheaper anyway.
- */
 export function MobileSidebar() {
   // Same query key as UserMenu, so React Query serves both from one request.
   const { data: user } = useCurrentUser();
@@ -53,8 +42,6 @@ export function MobileSidebar() {
         side="left"
         className="w-[86%] gap-0 border-border bg-background p-0 sm:max-w-[20rem]"
       >
-        {/* Base UI's Dialog wants a title; the visible branding is the logo
-            lockup, so the accessible name is provided off-screen. */}
         <SheetTitle className="sr-only">Navigation</SheetTitle>
         <SheetDescription className="sr-only">
           Move between sections of Leafly.
@@ -67,7 +54,6 @@ export function MobileSidebar() {
           </div>
 
           <div className="flex flex-col gap-1 px-3">
-            {/* Navigating doesn't unmount the sheet, so links close it. */}
             <SidebarNav layoutId="nav-indicator-mobile" onNavigate={close} />
             <LogoutButton onClick={close} />
           </div>
@@ -76,8 +62,6 @@ export function MobileSidebar() {
             <SidebarArt className="max-w-36" />
             <QuoteCard />
 
-            {/* Omitted entirely rather than shown empty: an avatar beside two
-                blank lines reads as a loading bug. Returns with auth. */}
             {user && (
               <div className="flex items-center gap-3 border-t border-border pt-4">
                 <Avatar size="lg">

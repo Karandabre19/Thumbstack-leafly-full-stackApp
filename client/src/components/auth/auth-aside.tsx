@@ -6,23 +6,12 @@ import { ROUTES } from "@/lib/constants";
 export interface AuthAsideContent {
   eyebrow: string;
   eyebrowIcon: LucideIcon;
-  /** Rendered on two lines; the second is the gold one, per the mockup. */
   title: [string, string];
   subtitle: string;
   features: { icon: LucideIcon; label: string }[];
   quote: { text: string; author: string };
 }
 
-/**
- * The brand panel beside the form. Desktop only — the mobile mockup drops it
- * entirely rather than stacking it, so it is never rendered below `lg`.
- *
- * The mockups show a cinematic photograph here, but no such asset exists in
- * the repo. This is a layered gradient standing in for it: a warm bloom from
- * the lower right over the navy base, echoing the lit-bookshelf mood. Dropping
- * a real photograph in later means adding one background-image layer — nothing
- * else about this component changes.
- */
 export function AuthAside({ content }: { content: AuthAsideContent }) {
   const {
     eyebrow,
@@ -35,7 +24,6 @@ export function AuthAside({ content }: { content: AuthAsideContent }) {
 
   return (
     <aside className="relative hidden overflow-hidden rounded-3xl border border-border bg-card p-10 lg:flex lg:flex-col">
-      {/* Ambient light, layered back to front. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_85%_85%,oklch(0.7999_0.1146_79.33/0.16),transparent_65%)]"

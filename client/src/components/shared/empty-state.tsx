@@ -2,10 +2,6 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * Illustration, message, one action. Screen-specific copy is passed in — this
- * component never knows which surface it is standing in for.
- */
 export function EmptyState({
   icon: Icon,
   title,

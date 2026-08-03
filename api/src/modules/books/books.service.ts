@@ -45,27 +45,14 @@ export function toPublicBook(book: BookDocument): PublicBook {
   };
 }
 
-/**
- * One message for every way a book can be unreachable: it does not exist, it
- * belongs to somebody else, or the id is not even a valid ObjectId.
- *
- * 404 rather than 403 throughout. A 403 would confirm the record exists, which
- * tells an attacker something; 404 leaks nothing.
- */
 function bookNotFound(): AppError {
   return new AppError(404, "Book not found");
 }
 
-/**
- * A malformed id would otherwise reach Mongoose and throw a CastError, which
- * the error handler can only treat as a 500. Rejecting it here keeps the
- * response honest — an id that cannot exist is simply not found.
- */
 function assertValidId(bookId: string): void {
   if (!isValidObjectId(bookId)) throw bookNotFound();
 }
 
-/** `$regex` is not a literal search — an unescaped `(` or `.*` changes meaning. */
 function escapeRegex(input: string): string {
   return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -74,8 +61,6 @@ function buildListFilter(
   userId: string,
   query: ListBooksQuery,
 ): QueryFilter<BookAttrs> {
-  // userId first, always. Every subsequent condition narrows within one
-  // person's shelf — never across the collection.
   const filter: QueryFilter<BookAttrs> = { userId };
 
   if (query.status) filter.status = query.status;
@@ -97,8 +82,6 @@ export async function listBooks(
     createdAt: -1,
   });
 
-  // There is no pagination, so the full filtered set is returned and `total`
-  // is simply its size — no second count query needed.
   return { items: books.map(toPublicBook), total: books.length };
 }
 
@@ -133,8 +116,6 @@ export async function updateBook(
   const { coverUrl, pdfUrl, notes, ...rest } = input;
   const update: UpdateQuery<BookAttrs> = { $set: { ...rest } };
 
-  // An empty string means "remove this". Assigning undefined would be a no-op
-  // in Mongo, so clearing has to be an explicit $unset.
   for (const [field, value] of Object.entries({ coverUrl, pdfUrl, notes })) {
     if (value === undefined) continue;
 
@@ -163,13 +144,6 @@ export async function deleteBook(userId: string, bookId: string): Promise<void> 
   if (!deleted) throw bookNotFound();
 }
 
-/**
- * One aggregation, not four countDocuments calls.
- *
- * `$match` does not cast like a query does, so `userId` must already be an
- * ObjectId here — passing the string silently matches nothing and every tile
- * reads zero.
- */
 export async function getBookStats(userId: string): Promise<BookStats> {
   const rows = await Book.aggregate<{ _id: BookStatus; count: number }>([
     { $match: { userId: new Types.ObjectId(userId) } },
@@ -196,7 +170,6 @@ export async function getBookStats(userId: string): Promise<BookStats> {
   };
 }
 
-/** Distinct tags across the caller's books only — never the whole collection. */
 export async function listBookTags(userId: string): Promise<string[]> {
   const tags = await Book.distinct("tags", { userId });
 

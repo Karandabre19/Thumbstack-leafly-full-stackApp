@@ -6,10 +6,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BookStats } from "@/types/book";
 
-/**
- * Class strings are written out in full — Tailwind's scanner reads source
- * text, so `bg-status-${key}` would compile to nothing.
- */
 const TILES = [
   {
     key: "total",
@@ -53,7 +49,6 @@ const TILES = [
   bar: string;
 }>;
 
-/** 2×2 on mobile, 4 across on desktop — per the mockups. */
 const LAYOUT = "grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4";
 
 export function StatTiles({
@@ -110,7 +105,6 @@ export function StatTiles({
             {tile.hint}
           </p>
 
-          {/* The coloured underline from the mobile mockup. */}
           <span
             aria-hidden
             className={`absolute inset-x-4 bottom-0 h-0.5 rounded-full lg:hidden ${tile.bar}`}

@@ -3,12 +3,6 @@ import { z } from "zod";
 import { MAX_NOTES_LENGTH, MAX_TAGS_PER_BOOK } from "@/lib/constants";
 import { BOOK_STATUSES } from "@/types/book";
 
-/**
- * FORM schema. Close to the API's wire schema but not the same object, and
- * deliberately not shared: the two drift for real reasons (the form carries UI
- * concerns, the wire schema carries none), and a shared package would enforce
- * a similarity that does not exist.
- */
 export const bookFormSchema = z.object({
   title: z
     .string()
@@ -24,9 +18,7 @@ export const bookFormSchema = z.object({
   coverUrl: z
     .union([z.url("Enter a valid image URL"), z.literal("")])
     .optional(),
-  pdfUrl: z
-    .union([z.url("Enter a valid PDF URL"), z.literal("")])
-    .optional(),
+  pdfUrl: z.union([z.url("Enter a valid PDF URL"), z.literal("")]).optional(),
   // "" means "clear the note" and is passed through to the API as-is.
   notes: z
     .string()

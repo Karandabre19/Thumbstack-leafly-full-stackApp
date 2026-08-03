@@ -78,8 +78,6 @@ export function BookDetailView({ id }: { id: string }) {
   }
 
   if (isError || !book) {
-    // 404 means the book does not exist, was deleted, or belongs to someone
-    // else — the API deliberately does not distinguish, so neither do we.
     const notFound = error instanceof ApiError && error.status === 404;
 
     return (
@@ -165,11 +163,6 @@ export function BookDetailView({ id }: { id: string }) {
             </Button>
           </div>
 
-          {/*
-            Read opens the attached PDF when there is one. When there isn't, it
-            says so plainly and offers a search — it never implies the book is
-            readable online, because nothing here checks that.
-          */}
           <div className="mt-4">
             {book.pdfUrl ? (
               <ButtonLink
@@ -199,14 +192,12 @@ export function BookDetailView({ id }: { id: string }) {
       {book.notes && (
         <section className="surface-sheen rounded-2xl border border-border bg-card p-5 sm:p-7">
           <h2 className="font-medium">About this book</h2>
-          {/* whitespace-pre-line so the reader's paragraph breaks survive. */}
           <p className="mt-3 leading-relaxed whitespace-pre-line text-foreground/85">
             {book.notes}
           </p>
         </section>
       )}
 
-      {/* Shown when Read is pressed on a book with no PDF attached. */}
       <Dialog open={readDialog} onOpenChange={setReadDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -250,8 +241,6 @@ export function BookDetailView({ id }: { id: string }) {
         pending={deleteBook.isPending}
         onConfirm={() => {
           deleteBook.mutate(book.id, {
-            // Leaving the detail page of a book that no longer exists is the
-            // page's call, not the mutation's.
             onSuccess: () => router.replace(ROUTES.books),
           });
           setConfirming(false);

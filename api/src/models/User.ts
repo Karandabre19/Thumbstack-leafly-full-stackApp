@@ -6,7 +6,6 @@ import {
   type Model,
 } from "mongoose";
 
-/** Cost 12 — the project's stated factor. */
 const BCRYPT_COST = 12;
 
 export interface UserAttrs {
@@ -31,14 +30,10 @@ const userSchema = new Schema<UserAttrs, UserModel, UserMethods>(
     email: {
       type: String,
       required: true,
-      // `unique` already builds the index; adding `index: true` as well makes
-      // Mongoose warn about a duplicate index on the same path.
       unique: true,
       lowercase: true,
       trim: true,
     },
-    // Never selected by default, so an accidental `findOne()` somewhere else
-    // cannot return the hash even if the result is serialised straight out.
     passwordHash: { type: String, required: true, select: false },
   },
   {
@@ -46,8 +41,6 @@ const userSchema = new Schema<UserAttrs, UserModel, UserMethods>(
     toJSON: {
       versionKey: false,
       transform(_doc, ret) {
-        // Defence in depth. The API shape is built explicitly by
-        // toPublicUser(); this makes a stray res.json(user) safe too.
         delete (ret as { passwordHash?: string }).passwordHash;
         return ret;
       },
@@ -55,12 +48,6 @@ const userSchema = new Schema<UserAttrs, UserModel, UserMethods>(
   },
 );
 
-/**
- * Hashing lives in a pre-save hook rather than in the service so there is no
- * code path — now or later — that can persist a plaintext password by
- * forgetting to hash first. Callers assign the plaintext to `passwordHash`
- * and it is replaced in place before it reaches Mongo.
- */
 userSchema.pre("save", async function hashPassword() {
   if (!this.isModified("passwordHash")) return;
   this.passwordHash = await bcrypt.hash(this.passwordHash, BCRYPT_COST);

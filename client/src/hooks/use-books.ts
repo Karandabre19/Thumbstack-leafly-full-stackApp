@@ -17,13 +17,10 @@ import type {
   BookStats,
 } from "@/types/book";
 
-/** What a create/update request body looks like. Never includes `id`. */
 export type BookInput = Pick<Book, "title" | "author" | "status"> &
   Partial<Pick<Book, "coverUrl" | "pdfUrl" | "notes" | "tags">>;
 
 async function fetchBooks(filters: BookFilters): Promise<BookListResponse> {
-  // Undefined params are dropped by axios, so an unset filter never reaches
-  // the server as `?status=undefined`.
   const { data } = await api.get<BookListResponse>("/books", {
     params: filters,
   });
@@ -68,11 +65,6 @@ export function useBookTags() {
   });
 }
 
-/**
- * Everything a write can invalidate. Lists are keyed by filter, so every
- * combination has to be reached through the shared `lists()` prefix; stats and
- * tags are derived from the same rows and go stale on any change.
- */
 function useInvalidateBooks() {
   const queryClient = useQueryClient();
 
@@ -102,11 +94,6 @@ export function useCreateBook() {
   });
 }
 
-/**
- * Optimistic, because the status dropdown on every card is the app's
- * highest-traffic interaction and waiting on a round trip makes it feel like a
- * form over a database.
- */
 export function useUpdateBook() {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateBooks();
@@ -177,11 +164,6 @@ export function useUpdateBook() {
   });
 }
 
-/**
- * Optimistic removal behind a confirm dialog. Deliberately no undo — undo needs
- * a restore endpoint that does not exist, and a toast promising something it
- * cannot deliver is worse than asking first.
- */
 export function useDeleteBook() {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateBooks();

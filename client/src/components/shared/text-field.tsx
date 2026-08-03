@@ -12,23 +12,11 @@ import { FieldMessage } from "./field-message";
 export interface TextFieldProps extends React.ComponentProps<"input"> {
   label: string;
   icon?: LucideIcon;
-  /** Persistent helper text. Replaced by the error message when invalid. */
   hint?: React.ReactNode;
   error?: string;
-  /** Rendered inside the input on the trailing edge — the password toggle. */
   trailing?: React.ReactNode;
 }
 
-/**
- * One field, fully wired for accessibility: the label is bound to the control,
- * `aria-invalid` flips on error, and `aria-describedby` points at whichever of
- * the hint or error is currently rendered — so a screen reader announces the
- * problem, not just "invalid".
- *
- * `ref` is an ordinary prop here; React 19 dropped the need for forwardRef,
- * which matters because react-hook-form's `register()` returns a ref that has
- * to reach the real input.
- */
 export function TextField({
   label,
   icon: Icon,

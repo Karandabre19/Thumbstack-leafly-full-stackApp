@@ -13,14 +13,6 @@ import { STATUS_META } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { BOOK_STATUSES, type BookStatus } from "@/types/book";
 
-/**
- * Owns the optimistic status mutation for one persisted book — cache patch,
- * rollback, toast, and stats invalidation all live in `useUpdateBook`.
- *
- * Deliberately NOT reused inside BookForm: the form's status field is a plain
- * controlled input with no mutation behind it. Sharing this component there
- * would fire a PATCH per keystroke of an unsaved draft.
- */
 export function StatusSelect({
   bookId,
   status,

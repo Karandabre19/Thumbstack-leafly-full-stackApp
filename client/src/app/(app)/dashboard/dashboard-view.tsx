@@ -12,14 +12,6 @@ import { useBookFilters } from "@/hooks/use-book-filters";
 import { useBooks, useBookStats, useBookTags } from "@/hooks/use-books";
 import { ROUTES } from "@/lib/constants";
 
-/**
- * Laid out as the desktop mockup draws it: stats, then filters, then the full
- * library.
- *
- * Filters come from the shared `useBookFilters` hook, so they live in the URL
- * and behave identically to /books — the same `?status=reading` link works on
- * either screen.
- */
 export function DashboardView() {
   const { filters, view, hasActiveFilters, clearFilters } = useBookFilters();
   const stats = useBookStats();
@@ -57,8 +49,6 @@ export function DashboardView() {
           isPending={books.isPending}
           isError={books.isError}
           onRetry={() => void books.refetch()}
-          // Tells the empty state whether this is a fresh library or a filter
-          // that matched nothing — two different messages and actions.
           filtered={hasActiveFilters}
           emptyAction={
             hasActiveFilters ? (

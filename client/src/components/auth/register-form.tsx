@@ -44,11 +44,6 @@ export function RegisterForm() {
     },
   });
 
-  // Drives the live hint under the password field — the mockup's green tick.
-  //
-  // useWatch, not watch(): `watch()` returns a fresh function each render, so
-  // React Compiler bails out of memoizing this entire component. useWatch is a
-  // real hook and subscribes to one field, so only this value re-renders.
   const password = useWatch({ control, name: "password" });
   const meetsLength = password.length >= PASSWORD_MIN_LENGTH;
 
@@ -57,8 +52,6 @@ export function RegisterForm() {
       await createAccount.mutateAsync(values);
       router.replace(ROUTES.dashboard);
     } catch (error) {
-      // A duplicate email comes back as 409 with { email: "Already in use" },
-      // which lands under the email input rather than in a toast.
       applyServerFieldErrors(error, setError, ["name", "email", "password"]);
     }
   }
@@ -131,12 +124,6 @@ export function RegisterForm() {
                   errors.acceptTerms ? "acceptTerms-message" : undefined
                 }
               />
-              {/*
-                The mockup links "Terms of Service" and "Privacy Policy", but
-                neither page exists — the same dead-link defect as the cut
-                Profile nav item. Emphasised text keeps the meaning without
-                promising a destination that 404s.
-              */}
               <Label htmlFor="acceptTerms" className="text-sm font-normal">
                 <span className="text-muted-foreground">
                   I agree to the{" "}

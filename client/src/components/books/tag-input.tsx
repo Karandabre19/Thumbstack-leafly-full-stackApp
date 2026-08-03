@@ -9,15 +9,6 @@ import { useBookTags } from "@/hooks/use-books";
 import { MAX_TAGS_PER_BOOK } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-/**
- * Tag entry with dedupe, the max-8 cap, and autocomplete from the user's
- * existing tags.
- *
- * It does NOT lowercase or otherwise normalise input — tags are stored as
- * typed so `Self Help` renders as `Self Help`. Case drift is prevented at the
- * input instead: the suggestion list is the user's own tags, so reaching for
- * an existing one is easier than retyping it differently.
- */
 export function TagInput({
   value,
   onChange,
@@ -67,8 +58,6 @@ export function TagInput({
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === ",") {
-            // Enter must not submit the surrounding form while the user is
-            // still building a tag list.
             event.preventDefault();
             addTag(draft);
           }

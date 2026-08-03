@@ -9,21 +9,11 @@ import { queryKeys } from "@/lib/query-keys";
 import type { LoginValues, RegisterValues } from "@/lib/schemas/auth";
 import type { User } from "@/types/user";
 
-/**
- * Request functions live beside the hooks that use them rather than in a
- * separate api/ layer — one definition per endpoint, no indirection to chase.
- */
-
 async function fetchCurrentUser(): Promise<User> {
   const { data } = await api.get<User>("/auth/me");
   return data;
 }
 
-/**
- * The session lives in an httpOnly cookie, so "is the user signed in" is only
- * answerable by asking the server. This query is that question, and its cache
- * entry is the client's single source of truth for identity.
- */
 export function useCurrentUser() {
   return useQuery({
     queryKey: queryKeys.auth.me(),
@@ -42,8 +32,6 @@ export function useLogin() {
       return data;
     },
     onSuccess: (user) => {
-      // Seed the cache from the response so the shell has a name immediately
-      // instead of firing /auth/me again on the next screen.
       queryClient.setQueryData(queryKeys.auth.me(), user);
       toast.success(`Welcome back, ${user.name.split(" ")[0]}`);
     },
@@ -56,8 +44,6 @@ export function useRegister() {
 
   return useMutation({
     mutationFn: async (values: RegisterValues) => {
-      // confirmPassword and acceptTerms are form-only concerns; the wire
-      // schema rejects unknown keys, so only the three real fields are sent.
       const { data } = await api.post<User>("/auth/register", {
         name: values.name,
         email: values.email,
@@ -72,14 +58,6 @@ export function useRegister() {
   });
 }
 
-/**
- * The session cookie is httpOnly, so only the server can clear it — this
- * replaces the temporary client-side cookie wipe used before the API existed.
- *
- * A hard navigation rather than router.push: it drops every cached query and
- * forces proxy.ts to re-evaluate with the cookie genuinely gone. Logging out is
- * rare enough that a full reload is the right trade for certainty.
- */
 export function useLogout() {
   const queryClient = useQueryClient();
 
@@ -88,8 +66,6 @@ export function useLogout() {
       await api.post("/auth/logout");
     },
     onSettled: () => {
-      // onSettled, not onSuccess: if the request failed the user still asked
-      // to leave, and the local session should not survive that.
       queryClient.clear();
       window.location.assign(ROUTES.login);
     },

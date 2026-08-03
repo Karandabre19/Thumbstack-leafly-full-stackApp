@@ -13,17 +13,9 @@ import type { BookView } from "@/hooks/use-book-filters";
 import { cn } from "@/lib/utils";
 import type { Book } from "@/types/book";
 
-/**
- * One column on phones, where cards render horizontally (spec §9.1), then a
- * true grid from `sm` up once they flip to cover-on-top.
- */
 const GRID_CLASS =
   "grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
-/**
- * Skeletons mirror the real card's dimensions rather than being generic bars,
- * so the layout does not jump when data arrives.
- */
 function BooksGridSkeleton({ view }: { view: BookView }) {
   const count = 8;
 
@@ -66,13 +58,6 @@ function BooksGridSkeleton({ view }: { view: BookView }) {
   );
 }
 
-/**
- * Layout for a collection plus the four states every list surface ships.
- *
- * It never decides *why* it is empty — "no books yet" and "no matches" are
- * different messages with different actions, and only the caller knows which
- * applies. It also never calls the API; books arrive as a prop.
- */
 export function BooksGrid({
   books,
   view = "grid",
@@ -87,7 +72,6 @@ export function BooksGrid({
   isPending?: boolean;
   isError?: boolean;
   onRetry?: () => void;
-  /** True when filters are active, which changes the empty copy entirely. */
   filtered?: boolean;
   emptyAction?: React.ReactNode;
 }) {

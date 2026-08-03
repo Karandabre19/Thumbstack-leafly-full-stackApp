@@ -1,10 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Six ambient gradients. The one a book gets is derived from its title, so the
- * same book always renders the same colour — a placeholder that looks chosen
- * rather than random.
- */
 const GRADIENTS = [
   "from-status-total/35 to-status-total/5",
   "from-status-reading/35 to-status-reading/5",
@@ -31,15 +26,6 @@ function initialsOf(title: string): string {
     .join("");
 }
 
-/**
- * Tier 3 of the cover seam: a book without an image never renders a broken
- * `<img>` or a grey box.
- *
- * A plain `<img>` rather than next/image, because covers are user-supplied
- * URLs from arbitrary hosts and `images.remotePatterns` cannot enumerate the
- * open web. Widening it to a wildcard to satisfy an optional field would be
- * the wrong trade.
- */
 export function BookCover({
   title,
   coverUrl,

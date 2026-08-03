@@ -12,8 +12,6 @@ const geistSans = Geist({
   display: "swap",
 });
 
-// Instrument Serif ships a single weight, which is exactly what display type
-// needs — no weight axis to misuse.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
@@ -42,9 +40,6 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      // `dark` activates shadcn's dark: utilities — the palette itself lives on
-      // :root in globals.css. data-scroll-behavior is required in Next 16,
-      // which no longer manages scroll-behavior during navigation on its own.
       className={`dark ${geistSans.variable} ${instrumentSerif.variable}`}
       data-scroll-behavior="smooth"
     >

@@ -10,19 +10,6 @@ import { Input } from "@/components/ui/input";
 import { COVER_UPLOAD, isCloudinaryConfigured } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-/**
- * Produces `coverUrl: string | undefined`. Nothing outside this component
- * knows how it got there — the model stores a string, the API validates a
- * string, and BookCover renders a string or falls back.
- *
- * Two tiers behind one contract:
- *   1. Cloudinary upload, when both env vars are present.
- *   2. Paste a URL, otherwise.
- *
- * `isCloudinaryConfigured` is the only branch on that config in the codebase,
- * so the app works end to end for someone who never creates a Cloudinary
- * account.
- */
 export function CoverInput({
   value,
   onChange,
@@ -30,7 +17,6 @@ export function CoverInput({
 }: {
   value?: string;
   onChange: (coverUrl: string | undefined) => void;
-  /** Only used to seed the placeholder preview. */
   title: string;
 }) {
   const [uploading, setUploading] = React.useState(false);
@@ -103,13 +89,6 @@ export function CoverInput({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
-        {/*
-          Upload and paste-a-URL are offered together, not as alternatives.
-          Upload is the primary path when Cloudinary is configured; the URL
-          field stays because it is the only way to use a cover that already
-          lives somewhere else, and the only path at all when the upload
-          preset is missing.
-        */}
         {isCloudinaryConfigured && (
           <>
             <input
@@ -177,8 +156,6 @@ export function CoverInput({
             size="sm"
             onClick={() => {
               setBroken(false);
-              // Empty string, not undefined: the API reads "" as an explicit
-              // instruction to clear an existing cover.
               onChange("");
             }}
             className="w-fit text-muted-foreground hover:text-destructive"

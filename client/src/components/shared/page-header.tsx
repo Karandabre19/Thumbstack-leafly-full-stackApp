@@ -1,12 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Title block for a page. Layout only — it holds no page logic and fetches
- * nothing; the action slot receives whatever button the screen needs.
- *
- * Lives in the page rather than the shell because each screen's title block
- * differs (Dashboard's heading vs. Book Detail's "Back to Books").
- */
 export function PageHeader({
   title,
   description,

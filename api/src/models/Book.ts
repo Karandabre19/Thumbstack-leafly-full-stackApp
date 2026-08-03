@@ -23,9 +23,7 @@ export interface BookAttrs {
   title: string;
   author: string;
   coverUrl?: string;
-  /** A PDF the reader supplied. Absent means there is nothing to read here. */
   pdfUrl?: string;
-  /** The reader's own note — never fetched from anywhere. */
   notes?: string;
   tags: string[];
   status: BookStatus;
@@ -65,11 +63,6 @@ const bookSchema = new Schema<BookAttrs, Model<BookAttrs>>(
   { timestamps: true },
 );
 
-/**
- * Every index leads with `userId`, because every query does. There is no
- * access path to a book that is not already scoped to its owner, so a
- * standalone index on any other field would never be selected.
- */
 bookSchema.index({ userId: 1, createdAt: -1 }); // default listing order
 bookSchema.index({ userId: 1, status: 1 }); // status filter + stats grouping
 bookSchema.index({ userId: 1, tags: 1 }); // tag facet and distinct()

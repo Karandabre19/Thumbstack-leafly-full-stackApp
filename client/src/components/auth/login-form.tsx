@@ -31,8 +31,6 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
   async function onSubmit(values: LoginValues) {
     try {
       await login.mutateAsync(values);
-      // replace, not push: the login page should not sit in the back stack
-      // once the session exists, or Back lands on a screen proxy.ts bounces.
       router.replace(redirectTo);
     } catch (error) {
       applyServerFieldErrors(error, setError, ["email", "password"]);

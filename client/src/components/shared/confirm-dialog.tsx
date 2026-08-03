@@ -13,13 +13,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-/**
- * Focus trap, confirm/cancel, pending state. It never performs the action —
- * `onConfirm` belongs to the caller, so this stays reusable for anything
- * destructive.
- *
- * Base UI's Dialog handles focus trapping and restoration on close.
- */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -46,7 +39,6 @@ export function ConfirmDialog({
         </DialogHeader>
 
         <DialogFooter className="flex-row justify-end gap-2">
-          {/* Destructive confirmation deserves a full touch target. */}
           <DialogClose
             render={
               <Button

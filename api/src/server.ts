@@ -3,8 +3,6 @@ import { connectDatabase, disconnectDatabase } from "./config/db";
 import { env } from "./config/env";
 
 async function bootstrap(): Promise<void> {
-  // Connect first. Listening before the database is reachable means accepting
-  // requests the process cannot serve.
   await connectDatabase();
   console.log("  ✓ MongoDB connected");
 
@@ -13,10 +11,6 @@ async function bootstrap(): Promise<void> {
     console.log(`    environment: ${env.NODE_ENV}`);
   });
 
-  /**
-   * Finish in-flight requests before exiting, then release the Mongo
-   * connection — otherwise a redeploy can drop responses mid-flight.
-   */
   const shutdown = (signal: string) => {
     console.log(`\n  ${signal} received, shutting down…`);
     server.close(async () => {

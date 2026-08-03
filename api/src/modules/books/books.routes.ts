@@ -18,13 +18,6 @@ export const booksRouter = Router();
 // Applies to every route below — there is no public book endpoint.
 booksRouter.use(requireAuth);
 
-/**
- * `/stats` and `/tags` MUST be declared before `/:id`.
- *
- * Express matches in order, so with `/:id` first the literal path `/stats`
- * binds as `id = "stats"`, and the request dies as a CastError instead of
- * reaching the aggregation.
- */
 booksRouter.get("/stats", stats);
 booksRouter.get("/tags", tags);
 

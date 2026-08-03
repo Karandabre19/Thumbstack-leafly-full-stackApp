@@ -5,14 +5,6 @@ import logo from "@/assets/logo.png";
 import { APP_NAME, ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-/**
- * `logo.png` is a complete lockup — the gold book/leaf mark AND the serif
- * wordmark in one asset. Never pair this with a separate "Leafly" text node or
- * the name renders twice.
- *
- * The file is imported from src/assets rather than served from public/ so Next
- * gets intrinsic dimensions at build time and emits a content-hashed URL.
- */
 export function Logo({
   className,
   href = ROUTES.dashboard,

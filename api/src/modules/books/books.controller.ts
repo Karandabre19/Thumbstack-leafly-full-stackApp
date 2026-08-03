@@ -17,18 +17,7 @@ import {
   updateBook,
 } from "./books.service";
 
-/**
- * Controllers parse HTTP and nothing else. Every handler reads `req.userId`
- * — guaranteed by requireAuth — and hands it to the service, which is the only
- * layer that touches Mongo and the only place ownership is enforced.
- *
- * Express 5 forwards rejected promises to the error middleware natively, so
- * none of these need a try/catch.
- */
-
 export const list: RequestHandler = async (req, res) => {
-  // Parsed here rather than in middleware: Express 5 makes req.query
-  // getter-only, so it cannot be replaced the way req.body is.
   const query = parseOrThrow(listBooksQuerySchema, req.query);
 
   res.status(200).json(await listBooks(req.userId as string, query));
@@ -43,8 +32,6 @@ export const create: RequestHandler<unknown, unknown, CreateBookInput> = async (
   res.status(201).json(toPublicBook(book));
 };
 
-// Params are typed explicitly; on a bare RequestHandler Express 5 widens
-// req.params.id to `string | string[]`.
 export const detail: RequestHandler<{ id: string }> = async (req, res) => {
   const book = await getBook(req.userId as string, req.params.id);
 

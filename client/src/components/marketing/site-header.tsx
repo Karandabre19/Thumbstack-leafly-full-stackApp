@@ -2,16 +2,6 @@ import { Logo } from "@/components/layout/logo";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ROUTES } from "@/lib/constants";
 
-/**
- * Brand, sign in, get started. Nothing else.
- *
- * The section nav is gone: the page is short enough to scroll, and an anchor
- * link competing with the primary CTA only splits attention. With two actions
- * left there is also nothing worth hiding behind a hamburger, so the mobile
- * drawer went with it — one fewer interaction between a visitor and signing up.
- *
- * No longer a Client Component as a result.
- */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">

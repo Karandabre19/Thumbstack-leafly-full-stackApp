@@ -5,13 +5,6 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/**
- * Full-width primary submit with a loading state.
- *
- * Disabled only while pending — never while the form is invalid. A greyed-out
- * button gives no reason for being greyed out; letting the submit through and
- * surfacing field errors tells the user exactly what to fix.
- */
 export function SubmitButton({
   pending,
   pendingLabel,

@@ -8,15 +8,6 @@ import { cn } from "@/lib/utils";
 
 import { getActiveHref, NAV_ITEMS, NAV_ROW_CLASS } from "./nav-items";
 
-/**
- * The vertical nav list, shared by the desktop sidebar and the mobile sheet —
- * they render it identically in the mockups, so duplicating it would just be
- * two places to fix a hover state.
- *
- * `layoutId` must differ per instance. Motion matches shared-layout elements by
- * id globally, so two lists using the same id would try to animate the
- * indicator between a visible and a display:none element.
- */
 export function SidebarNav({
   layoutId,
   onNavigate,

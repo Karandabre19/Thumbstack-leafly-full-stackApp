@@ -19,12 +19,6 @@ const QUOTES = [
   },
 ];
 
-/**
- * Deterministic, not random. The mockups show a different quote per screen, but
- * `Math.random()` would produce different output on the server and the client
- * and break hydration. Hashing the pathname gives per-route variety that both
- * renders agree on.
- */
 function pickQuote(pathname: string) {
   let hash = 0;
   for (let i = 0; i < pathname.length; i++) {

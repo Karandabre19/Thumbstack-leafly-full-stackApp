@@ -62,8 +62,6 @@ export function Features() {
                 delay: reduceMotion ? 0 : index * 0.05,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              // Hover is pure CSS — cheaper than a JS-driven animation for an
-              // effect this simple, and consistent with the book cards.
               className="surface-sheen flex gap-4 rounded-2xl border border-border bg-card p-5 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-px hover:border-white/15 hover:shadow-elevated lg:flex-col lg:items-center lg:gap-0 lg:p-6 lg:text-center"
             >
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary lg:mb-5">

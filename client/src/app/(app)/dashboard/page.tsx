@@ -6,10 +6,6 @@ import { DashboardView } from "./dashboard-view";
 
 export const metadata = { title: "Dashboard" };
 
-/**
- * DashboardView reads filters from the URL via `useSearchParams`, which forces
- * a Suspense boundary — without one Next refuses to prerender this route.
- */
 export default function DashboardPage() {
   return (
     <Suspense

@@ -9,14 +9,6 @@ import { Input } from "@/components/ui/input";
 import { PDF_UPLOAD, isCloudinaryConfigured } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-/**
- * Produces `pdfUrl: string | undefined` — the same seam as CoverInput, so
- * nothing downstream knows whether the file was uploaded or pasted.
- *
- * Uses Cloudinary's `/auto/upload` endpoint rather than `/image/upload`:
- * `auto` accepts any file type, where the image endpoint would reject or
- * rasterise a PDF.
- */
 export function PdfInput({
   value,
   onChange,
@@ -63,8 +55,6 @@ export function PdfInput({
       onChange(data.secure_url);
       toast.success("PDF attached");
     } catch (error) {
-      // Cloudinary blocks PDF delivery on new accounts by default, and the
-      // message it returns says so — worth surfacing rather than swallowing.
       toast.error(
         error instanceof Error
           ? error.message
@@ -122,11 +112,7 @@ export function PdfInput({
             className={cn("h-11 justify-start rounded-xl")}
           >
             {uploading ? <Loader2 className="animate-spin" /> : <UploadCloud />}
-            {uploading
-              ? "Uploading…"
-              : value
-                ? "Replace PDF"
-                : "Upload a PDF"}
+            {uploading ? "Uploading…" : value ? "Replace PDF" : "Upload a PDF"}
           </Button>
 
           <div className="flex items-center gap-3 py-0.5">

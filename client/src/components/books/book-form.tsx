@@ -29,13 +29,6 @@ const EMPTY: BookFormValues = {
   status: "want-to-read",
 };
 
-/**
- * One schema-validated form serving both Add and Edit.
- *
- * It does not know which it is doing and does not decide where to go on
- * success — it takes `defaultValues` and an `onSubmit`, and the page owns the
- * rest. That is why there is one form component instead of two.
- */
 export function BookForm({
   defaultValues,
   submitLabel,
@@ -60,8 +53,6 @@ export function BookForm({
     defaultValues: defaultValues ?? EMPTY,
   });
 
-  // useWatch, not watch(): watch() returns a new function each render and
-  // makes React Compiler bail out of memoising this whole component.
   const title = useWatch({ control, name: "title" });
   const notes = useWatch({ control, name: "notes" });
 
@@ -129,8 +120,6 @@ export function BookForm({
             <legend className="mb-2 text-sm leading-none font-medium text-foreground/85">
               Status
             </legend>
-            {/* Radio semantics, chip appearance — matching the mockup's
-                quick-pick row while staying keyboard and screen-reader sane. */}
             <div role="radiogroup" className="flex flex-wrap gap-2">
               {BOOK_STATUSES.map((option) => {
                 const meta = STATUS_META[option];
@@ -211,7 +200,6 @@ export function BookForm({
         />
         <div className="flex items-start justify-between gap-3">
           <FieldMessage id="book-notes-message" error={errors.notes?.message} />
-          {/* Live count, so the cap is visible before it is hit. */}
           <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
             {notes?.length ?? 0}/{MAX_NOTES_LENGTH}
           </span>

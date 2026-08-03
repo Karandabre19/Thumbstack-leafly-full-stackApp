@@ -19,11 +19,6 @@ import { BOOK_STATUSES, type BookStatus } from "@/types/book";
 
 const ALL = "__all__";
 
-/**
- * Renders the status, tag, search and view controls, and reads/writes them
- * through useBookFilters. It keeps no local copy of filter state — the URL is
- * the single source of truth — and it never fetches books.
- */
 export function FiltersBar({ tags }: { tags: string[] }) {
   const {
     status,
@@ -75,16 +70,12 @@ export function FiltersBar({ tags }: { tags: string[] }) {
               }
             >
               <SelectTrigger className="h-11 min-w-40 rounded-xl bg-white/3">
-                {/*
-                  Base UI renders the raw *value* unless given a mapper — with
-                  a bare <SelectValue /> the trigger showed the literal
-                  "__all__" sentinel instead of a label.
-                */}
                 <SelectValue>
                   {(value) =>
                     value === ALL
                       ? "All Statuses"
-                      : (STATUS_META[value as BookStatus]?.label ?? "All Statuses")
+                      : (STATUS_META[value as BookStatus]?.label ??
+                        "All Statuses")
                   }
                 </SelectValue>
               </SelectTrigger>
@@ -130,8 +121,6 @@ export function FiltersBar({ tags }: { tags: string[] }) {
           <Button
             variant="ghost"
             className="h-11 rounded-xl"
-            // Disabled rather than hidden: a control that appears and vanishes
-            // as you type makes the row jump.
             disabled={!hasActiveFilters}
             onClick={clearFilters}
           >

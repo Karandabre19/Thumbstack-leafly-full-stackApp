@@ -46,8 +46,6 @@ export function BooksView() {
         isPending={books.isPending}
         isError={books.isError}
         onRetry={() => void books.refetch()}
-        // Tells the empty state whether this is a fresh library or a filter
-        // that matched nothing — two different messages and actions.
         filtered={hasActiveFilters}
         emptyAction={
           hasActiveFilters ? (

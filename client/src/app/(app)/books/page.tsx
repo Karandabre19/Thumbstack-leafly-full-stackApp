@@ -6,10 +6,6 @@ import { BooksView } from "./books-view";
 
 export const metadata = { title: "My Books" };
 
-/**
- * BooksView reads filters from the URL via `useSearchParams`, which forces a
- * Suspense boundary — without one Next refuses to prerender this route at all.
- */
 export default function BooksPage() {
   return (
     <Suspense
